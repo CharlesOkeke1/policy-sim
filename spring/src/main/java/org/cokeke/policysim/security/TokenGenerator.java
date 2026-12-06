@@ -15,6 +15,13 @@ public class TokenGenerator {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
     }
 
+    public static String generateTokenString(int num) {
+        byte[] bytes = new byte[num];
+        random.nextBytes(bytes);
+
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
     public static String generateRefreshToken() {
         byte[] bytes = new byte[32]; 
         random.nextBytes(bytes);

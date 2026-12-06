@@ -3,12 +3,16 @@ package org.cokeke.policysim.services;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.cokeke.policysim.exceptions.AppSessionExpiredException;
+import org.cokeke.policysim.exceptions.AppSessionNotFoundException;
 import org.cokeke.policysim.exceptions.InvalidTokenException;
 import org.cokeke.policysim.exceptions.TokenExpiredException;
 import org.cokeke.policysim.exceptions.UserNotFoundException;
 import org.cokeke.policysim.models.Token;
+import org.cokeke.policysim.models.AppSession;
 import org.cokeke.policysim.models.Session;
 import org.cokeke.policysim.models.User;
+import org.cokeke.policysim.repos.AppSessionRepository;
 import org.cokeke.policysim.repos.TokenRepository;
 import org.cokeke.policysim.repos.UserRepository;
 import org.springframework.cache.annotation.CacheEvict;
@@ -21,11 +25,13 @@ public class TokenService {
     private final TokenRepository repo;
     private final UserRepository userRepo;
     private final GameSessionService gameSessionSvc;
+    private final AppSessionRepository sessionRepo;
 
-    public TokenService(TokenRepository repo, UserRepository userRepo, GameSessionService gameSessionSvc) {
+    public TokenService(TokenRepository repo, UserRepository userRepo, GameSessionService gameSessionSvc, AppSessionRepository s) {
         this.repo = repo;
         this.userRepo = userRepo;
         this.gameSessionSvc = gameSessionSvc;
+        this.sessionRepo = s;
     }       
 
     @Cacheable(value = "token", key = "#token.id")
@@ -34,6 +40,10 @@ public class TokenService {
         Long id = token.getUserId();
         repo.deleteByUserId(id);
         return repo.save(token).getToken();
+    }
+
+    public void deleteUserToken(Long userId) {
+        repo.deleteByUserId(userId);
     }
 
     @Cacheable (value = "token", key = "#token")
@@ -85,6 +95,22 @@ public class TokenService {
         User user = userRepo.findById(token.getUserId()).orElseThrow(() -> new UserNotFoundException("User doesnt exist"));
 
         return user;
+    }
+
+    @Cacheable (value = "un_authenticated_user_refresh", key = "#tokenString")
+    public User getUnauthenticatedUserByRefreshToken(String tokenString) {
+        AppSession sess = sessionRepo.getByRefreshToken(tokenString).orElseThrow(() -> new AppSessionNotFoundException("Session does not exist"));
+
+        if (sess.isExpiredOrRevoked()) throw new AppSessionExpiredException("Session is expired, Unauth user identification failed");
+        User u = userRepo.findById(sess.getUserId()).orElseThrow(() -> new UserNotFoundException("User cannot be identified"));
+
+        return u;
+    }
+
+    @Cacheable (value = "un_authenticated_user_email", key = "#tokenString")
+    public User getUnauthenticatedUserByEmail(String email) {
+        User u = userRepo.findByEmail(email).orElseThrow(() -> new UserNotFoundException("User cannot be identified, unauth user identification failed"));
+        return u;
     }
 
     // Not used at the moment

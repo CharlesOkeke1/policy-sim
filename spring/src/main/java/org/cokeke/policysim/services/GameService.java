@@ -3,9 +3,12 @@ package org.cokeke.policysim.services;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
+import org.cokeke.policysim.dtos.MiniStats;
 import org.cokeke.policysim.dtos.Policy;
 import org.cokeke.policysim.dtos.ResumeGameSvcRes;
 import org.cokeke.policysim.dtos.StatePreview;
@@ -21,10 +24,14 @@ import org.cokeke.policysim.repos.GameRepository;
 import org.cokeke.policysim.repos.GameSessionRepository;
 import org.cokeke.policysim.responses.DashboardStats;
 import org.cokeke.policysim.responses.GameResponse;
+import org.cokeke.policysim.responses.PaginatedGamesResponse;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+
+import io.swagger.v3.oas.models.responses.ApiResponse;
 
 /**
  * All user statistics will eventually be dated except where specified.
@@ -262,49 +269,55 @@ public class GameService {
     }
 
     @Cacheable(value = "userPaginatedGames", key = "#userId + '-' + #start + '-' + #stop")
-    public List<Game> getPaginatedGames(int start, int stop, Long userId) {
+    public PaginatedGamesResponse getPaginatedGames(int start, int stop, Long userId) {
         List<Game> games = getUserGames(userId);
 
         if (start < 0 || start > games.size()) {
             throw new InvalidRequestException("Paginated start index is invalid");
         }
         games.sort((a,b) -> b.getStartDate().compareTo(a.getStartDate()));
-        List<Game> out = new ArrayList<>();
+        List<GameResponse> outRes = new ArrayList<>();
 
         if (stop > games.size()) {
             stop = games.size();
         }
 
         for (int i = start; i < stop; i++) {
-            out.add(games.get(i));
+            outRes.add(gameToGameResponse(games.get(i)));
         }
 
-        return out;
+        int count = games.size();
+        return new PaginatedGamesResponse(outRes, count);
     }
 
-    @CachePut(value = "last12Games", key = "#userId")
-    public List<Game> get12MostRecentGames(Long userId) {
-        List<Game> games = getUserGames(userId);
-
-        games.sort((a,b) -> b.getStartDate().compareTo(a.getStartDate()));
-
-        return games.subList(0, 12);
+    @Cacheable (value = "ministats", key = "#userId + '-' + #date")
+    public MiniStats getUserDashboardStats(Long userId, int date) {
+        return roundSvc.getUserMiniStats(userId, date);
     }
+    
+    // @Cacheable(value = "gamesFromXDaysAgo", key = "#userId + '-' + #days")
+    // public List<Game> getMostRecentGamesFromXDaysAgo(Long userId, int days) {
+    //     List<Game> games = getUserGames(userId);
+    //     Set<Long> gamesIdSet = new HashSet<>();
+        
+    //     games.sort((a,b) -> b.getStartDate().compareTo(a.getStartDate()));
+    //     Instant daysAgo = Instant.now().minusSeconds(60 * 60 * 24 * days); 
+    //     games.removeIf((game) -> game.getStartDate().isBefore(daysAgo));
 
-    @CachePut (value = "userWinRate", key = "#userId")
-    public List<Double> getWinToLossRatioOverTime(Long userId, int noOfGames) {
-        List<Game> inp = getUserGames(userId);
-        List<Game> games = new ArrayList<>();
+    //     gamesIdSet.addAll(games.stream().map(Game::getId).toList());
+
+    //     List<Round> allRounds = roundSvc.getUsersGamesWithTheirRouns(userId);
+    //     allRounds.removeIf((round) -> gamesIdSet.contains(round.getGame().getId()));
+
+    //     return games.subList(0, 12);
+    // }
+
+    @Cacheable (value = "userWinRate", key = "#userId + '-' + #daysAgo")
+    public List<Double> getWinToLossRatioOverTime(Long userId, int daysAgo) {
+        List<Game> games = new ArrayList<>(getUserGames(userId).reversed());
         List<Double> out = new ArrayList<>();
 
-        // Reverse the list so we can easily do dp
-        for (int i = inp.size() - 1; i >= 0; i--) {
-            games.add(inp.get(i));
-        }
-
-        if (games.size() < noOfGames) {
-            noOfGames = games.size();
-        }
+        games.removeIf((game) -> game.getStartDate().isBefore(Instant.now().minusSeconds(60 * 60 * 24  * daysAgo)));
 
         // Compute the wins
         List<Integer> wins = new ArrayList<>();
@@ -323,7 +336,7 @@ public class GameService {
 
         // Populate the ratio list
         for (int i = 0; i < wins.size(); i++) {
-            double ratio = wins.get(i)/(i+1);
+            double ratio = (double)wins.get(i)/(i+1);
             out.add(ratio);
         }
 
@@ -335,7 +348,7 @@ public class GameService {
      * stability, houehold wealth
      */
 
-    // public DashboardStats2 getDashboardStats2(Long userId) {
+    // public DashboardStats2 getDashboardStats2(Long userId, LocalDateT) {
     //     List<Game> games = getUserGames(userId);
 
     //     //DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");

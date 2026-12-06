@@ -26,6 +26,7 @@ dependencies {
     // Web API
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.18.2'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.18.2'
 
     implementation 'org.springframework.boot:spring-boot-starter-validation'
 
@@ -34,8 +35,8 @@ dependencies {
     implementation 'org.postgresql:postgresql'
     runtimeOnly 'com.h2database:h2'
 
-    // compileOnly 'org.projectlombok:lombok'
-    // annotationProcessor 'org.projectlombok:lombok'
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
 
     // Authentication and password hashing
     implementation 'org.springframework.boot:spring-boot-starter-security'
@@ -60,6 +61,9 @@ dependencies {
     // Flyway DB Migration
     implementation 'org.springframework.boot:spring-boot-starter-flyway'
     runtimeOnly 'org.flywaydb:flyway-database-postgresql'
+
+    // SHA-256
+    implementation 'commons-codec:commons-codec:1.23.0'
 
     // Testing
     testImplementation 'org.springframework.boot:spring-boot-starter-test'

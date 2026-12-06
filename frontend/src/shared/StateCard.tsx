@@ -9,11 +9,12 @@ interface StateCardProps {
     stability: number;
     activeStep: number;
     step: number;
+    windowWidth: number;
     onClick: () => void;
 }
 
 export const StateCard = ({luck, stateName, population, productivity, stability,
-    onClick, step, activeStep}: StateCardProps) => {
+    onClick, step, activeStep, windowWidth}: StateCardProps) => {
 
     // I mean i can do this because population can, at the moement only be between this range
     const formatPopulation = (population: number): string => {
@@ -35,6 +36,8 @@ export const StateCard = ({luck, stateName, population, productivity, stability,
             break;
     }
 
+    const isMobile = windowWidth < 768;
+
     return (
         <div className='stateCardComponent' style={{border: border}} onClick={() => onClick()}>
             <div className='state_card_header'>
@@ -51,15 +54,15 @@ export const StateCard = ({luck, stateName, population, productivity, stability,
             <p className='state_luck' style={{color: color}}>{luck}</p>
             <div className='state_card_stats'>
                 <div className='state_card_stat'>
-                    <p className='state_card_stat_label'>Population</p>
+                    <p className='state_card_stat_label'>{isMobile ? "Pop." : "Population"}</p>
                     <p className='state_card_stat_value'>{formatPopulation(population)}</p>
                 </div>
                 <div className='state_card_stat'>
-                    <p className='state_card_stat_label'>Productivity</p>
+                    <p className='state_card_stat_label'>{isMobile ? "Prod." : "Productivity"}</p>
                     <p className='state_card_stat_value'>{productivity}</p>
                 </div>
                 <div className='state_card_stat'>
-                    <p className='state_card_stat_label'>Stability</p>
+                    <p className='state_card_stat_label'>{isMobile ? "Stab." : "Stability"}</p>
                     <p className='state_card_stat_value'>{stability}%</p>
                 </div>
             </div>

@@ -88,10 +88,9 @@
     justify-content: space-between;
     align-items: center;
     height: 65px;
-    width: 92%;
     border-bottom: 1px solid var(--line);
     background-color: var(--bg-surface);
-    padding: 12px clamp(16px, 4vw, 80px);
+    padding: 12px clamp(32px, 4vw, 80px);
 }
 
 .active_component {
@@ -292,8 +291,10 @@
 .logout {
     color: var(--status-bad);
     cursor: pointer;
-    width: 95%;
+    width: 89%;
     padding: 14px 16px;
+    border-bottom-left-radius: 14px;
+    border-bottom-right-radius: 14px;
 }
 
 .logout:active {

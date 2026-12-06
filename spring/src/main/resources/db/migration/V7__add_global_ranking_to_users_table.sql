@@ -1,0 +1,3 @@
+BEGIN;
+    ALTER TABLE users ADD COLUMN global_ranking INT DEFAULT NULL;
+COMMIT;

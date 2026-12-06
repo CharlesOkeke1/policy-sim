@@ -5,11 +5,6 @@ interface FetchOptions {
   body?: unknown;
 }
 
-/**
- * Once the credentials: "include" prop is set and working, all storage of the authentication tokens in session storage will end
- * Only the refreshToken will be stored in localStorage. 
- */
-
 export const FAILED_AUTH_RETRY = 10;
 export const MAX_HEARTBEAT_FAILURES = 3;
 
@@ -35,18 +30,11 @@ export async function customFetch<T>({ method, url, body }: FetchOptions): Promi
       if (refreshSuccess) {
         response = await fetch(url, config);
       } else {
-        // Refresh token failed or expired
-        //sessionStorage.clear();
         throw new Error('Session expired. Please log in again.');
       }
-    } else if (response.status === 404) {
-      window.location.href = "/not-found";
-    }
+    } 
 
-    if (!response.ok) {
-      throw new Error(`API Error: ${response.statusText}`);
-    }
-
+    if (!response.ok) throw new Error(`API Error: ${response.statusText}`);
     return response.json() as Promise<T>;
   } catch (error) {
     if (error instanceof TypeError) {
@@ -61,7 +49,7 @@ export async function handleTokenRefresh(): Promise<boolean> {
   if (!refreshToken) return false;
 
   try {
-    const res = await fetch(`${produrl}/api/users/refresh`, {
+    const res = await fetch(`${produrl}/api/db/users/refresh`, {
       method: 'POST',
       credentials: "include",
       headers: { 'Content-Type': 'application/json' },
@@ -72,7 +60,7 @@ export async function handleTokenRefresh(): Promise<boolean> {
       const data = await res.json(); 
       localStorage.setItem('refreshToken', data.result.refreshToken);
       return true;
-    }
+    } else if (res.status === 404) window.location.href = "/login";
   } catch (error) {
     console.error('Failed to refresh token', error);
   }

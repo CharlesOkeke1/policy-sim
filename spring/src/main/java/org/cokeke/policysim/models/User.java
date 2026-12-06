@@ -47,6 +47,9 @@ public class User {
     @Column(nullable = true)
     private LocalDateTime themeChangedLast;
 
+    @Column(nullable = true)
+    private Integer globalRanking;
+
     public Long getId() { return this.id; }
     public String getEmail() { return this.email; }
     public String getHash() { return this.passwordHash; }
@@ -56,6 +59,7 @@ public class User {
     public boolean isSuperUser() { return this.role == Role.SUPER_USER; }
     public String getTheme() { return this.theme; }
     public LocalDateTime getThemeChangedLast() { return themeChangedLast; }
+    public int getGlobalRanking() { return this.globalRanking; }
 
     public void setEmail(String email) { this.email = email; }
     public void setUserName(String n) { this.username = n; }
@@ -64,6 +68,7 @@ public class User {
     public void setLastLogin(Instant lastLogin) { this.lastLogin = lastLogin; }
     public void setTheme(String theme) { this.theme = theme; }
     public void setThemeChangedLast(LocalDateTime themeChangedLast) { this.themeChangedLast = themeChangedLast; }
+    public void setGlobalRanking(int rank) { this.globalRanking = rank; }
 
     protected  User() {}
 
@@ -74,6 +79,7 @@ public class User {
         this.lastLogin = null;
         this.role = Role.USER;
         this.theme = "Light";
+        this.globalRanking = null;
     }
 
     @Override

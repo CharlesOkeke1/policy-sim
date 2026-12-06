@@ -1,0 +1,7 @@
+{
+    "name": "Policy Sim",
+    "short_name": "policysim",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone"
+}

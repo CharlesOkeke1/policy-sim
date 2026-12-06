@@ -1,0 +1,3 @@
+BEGIN;
+    ALTER TABLE app_sessions ADD COLUMN session_hash VARCHAR(255) UNIQUE;
+COMMIT;

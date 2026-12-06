@@ -1,6 +1,7 @@
 package org.cokeke.policysim.services;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.cokeke.policysim.exceptions.AppSessionNotFoundException;
@@ -63,8 +64,10 @@ public class AppSessionService {
             existingSession.setSessionExpiryTime(LocalDateTime.now());
             existingSession.setRefreshTokenExpiryTime(LocalDateTime.now());
         }
+
+        String sessionHash = TokenGenerator.generateTokenString(16); // Generate a unique session hash
         
-        AppSession newSession = new AppSession(refreshToken, userId, ipAddress, deviceInfo);
+        AppSession newSession = new AppSession(refreshToken, userId, ipAddress, deviceInfo, sessionHash);
         return repo.save(newSession);
     }
 
@@ -99,5 +102,9 @@ public class AppSessionService {
         session.setRefreshTokenExpiryTime(LocalDateTime.now());
 
         repo.save(session);
+    }
+
+    public void revokeAllUsersSession(Long userId) {
+        repo.deleteByUserId(userId);
     }
 }

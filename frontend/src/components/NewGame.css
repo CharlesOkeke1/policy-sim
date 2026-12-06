@@ -308,6 +308,11 @@
     }
 
     .states {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, 135px);
+        gap: var(--gap-lg) 40px;
+        padding: 0 35px 0 0;
+        align-items: center;
         justify-content: center;
     }
 

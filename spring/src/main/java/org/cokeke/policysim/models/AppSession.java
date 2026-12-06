@@ -64,14 +64,18 @@ public class AppSession {
 
     @Column(nullable = true)
     private LocalDateTime sessionExpiryTime;
+    
+    @Column(nullable = true, unique = true)
+    private String sessionHash; // Unique hash for the session, can be used for additional security or identification
 
     protected AppSession() {}
 
-    public AppSession(String refreshToken, Long userId, String ipAddress, String deviceInfo) {
+    public AppSession(String refreshToken, Long userId, String ipAddress, String deviceInfo, String sessionHash) {
         this.refreshToken = refreshToken;
         this.userId = userId;
         this.ipAddress = ipAddress;
         this.deviceInfo = deviceInfo;
+        this.sessionHash = sessionHash;
         this.refreshTokenExpiryTime = LocalDateTime.now().plusDays(7);
         this.createdAt = LocalDateTime.now();
         this.revoked = false;
@@ -108,4 +112,7 @@ public class AppSession {
 
     public LocalDateTime getSessionExpiryTime() { return this.sessionExpiryTime; }
     public void setSessionExpiryTime(LocalDateTime sessionExpiryTime) { this.sessionExpiryTime = sessionExpiryTime; }
+
+    public String getSessionHash() { return sessionHash; }
+    public void setSessionHash(String sessionHash) { this.sessionHash = sessionHash; }
 }

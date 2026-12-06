@@ -5,46 +5,47 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import type { Difficulty } from "../components/NewGame";
-import type { ApiResponse, Stat, StatePreview, Policy, LoginRequest, User, ThemeResponse } from "../dtos/Models";
+import type { ApiResponse, Stat, StatePreview, Policy, LoginRequest, User, ThemeResponse, MyGeoLocation, MiniStatsResponse } from "../dtos/Models";
 import { customFetch, produrl } from "../utils/FetchWrapper";
 import { useAuth } from "./AuthProvider";
+import getDeviceInfo from "../utils/GetDeviceInfo";
 
 
 export const API_DELAY = 350; // 0.35seconds
 export const THEME_DEBOUNCE_TIME = 7500;
 
 export const getUserData = async (): Promise<any> => {
-    const api = `${produrl}/api/users/${sessionStorage.getItem("userId")}/games`;
+    const api = `${produrl}/api/db/users/${sessionStorage.getItem("userId")}/games`;
     const res: ApiResponse<any> = await customFetch({method: "GET", url: api});
     return res.result;
 }
 
 export const getUserStats = async (): Promise<Stat> => {
-    const api = `${produrl}/api/games/${sessionStorage.getItem("userId")}/stats`;
+    const api = `${produrl}/api/db/games/${sessionStorage.getItem("userId")}/stats`;
     const res: ApiResponse<Stat> = await customFetch({method: "GET", url: api});
     return res.result;
 }
 
 export const getStates = async (): Promise<StatePreview[]> => {
-    const api = `${produrl}/api/games/states`;
+    const api = `${produrl}/api/gm/games/states`;
     const res: ApiResponse<StatePreview[]> = await customFetch({method: "GET", url: api});
     return res.result;
 }
 
 export const getDifficulty = async (): Promise<Difficulty[]> => {
-    const api = `${produrl}/api/games/difficulty`;
+    const api = `${produrl}/api/gm/games/difficulty`;
     const res: ApiResponse<Difficulty[]> = await customFetch({method: "GET", url: api});
     return res.result;
 }
 
 export const getUserTheme = async (userId: number): Promise<ThemeResponse> => {
-    const api = `${produrl}/api/users/${userId}/theme`;
+    const api = `${produrl}/api/pr/users/${userId}/theme`;
     const res: ApiResponse<ThemeResponse> = await customFetch({method: "GET", url: api});
     return res.result;
 }
 
 export const setUserTheme = async (userId: number, preferredTheme: string) => {
-    const url = `${produrl}/api/users/${userId}/theme`;
+    const url = `${produrl}/api/pr/users/${userId}/theme`;
     const body = {
         userId: userId,
         preferredTheme: preferredTheme
@@ -53,18 +54,86 @@ export const setUserTheme = async (userId: number, preferredTheme: string) => {
 }
 
 export const getPolicies = async (): Promise<Policy[]> => {
-    const api = `${produrl}/api/games/policies`;
+    const api = `${produrl}/api/gm/games/policies`;
     const res: ApiResponse<Policy[]> = await customFetch({method: "GET", url: api});
     return res.result;
 }
 
 export const getPaginatedGames = async (userId: number, start: number, stop: number): Promise<any> => {
-    const url = `${produrl}/api/games/${userId}/paginated?start=${start}&stop=${stop}`;
+    const url = `${produrl}/api/db/games/${userId}/paginated?start=${start}&stop=${stop}`;
     const res: ApiResponse<any> = await customFetch({method: "GET", url: url});
 
     return res.result;
 }
 
+// const getLocation = async (): Promise<MyGeoLocation | undefined> => {
+//     navigator.geolocation.getCurrentPosition(async (pos) => {
+//         const { latitude, longitude } = pos.coords;
+//         const res = await fetch(
+//             `https://api-bdc.net/data/reverse-geocode-with-timezone?latitude=${latitude}&longitude=${longitude}&localityLanguage=en&key=bdc_029995dc5757455bb3116055cc876d65`
+//         );
+//         const data = await res.json();
+//         const location: MyGeoLocation = {
+//             countryName: data.countryName,
+//             countryCode: data.countryCode,
+//             city: data.city,
+//             locality: data.locality,
+//         }
+
+//         return location;
+//     });
+
+//     return undefined;
+// }
+
+export const requestPasswordChange = async (): Promise<string> => {
+    const url = `${produrl}/api/pw/users/reset-password/request`;
+    const res: ApiResponse<string> = await customFetch({method: "POST", url: url});
+    return res.result;
+}
+
+export async function fetchUserIp(): Promise<string> {
+    const response = await fetch('https://api.ipify.org?format=json');
+    const data: { ip: string } = await response.json();
+    return data.ip;
+}
+
+export const changePassword = async (password: string): Promise<ApiResponse<any>> => {
+    const loc = await fetchUserIp();
+    const deviceInfo = getDeviceInfo();    
+
+    const token = window.location.pathname.split("/")[2];
+    const url = `${produrl}/api/pw/users/reset-password?token=${token}`;
+
+    const payload = {
+        deviceInfo: deviceInfo,
+        location: loc,
+        newPassword: password
+    }
+
+    const res: ApiResponse<any> = await customFetch({method: "PUT", url: url, body: payload});
+    return res;
+}
+
+// export const getMostRecentGamesXDaysAgo = async (userId: number, start: number, stop: number): Promise<any> => {
+//     const url = `${produrl}/api/db/games/${userId}/paginated?start=${start}&stop=${stop}`;
+//     const res: ApiResponse<any> = await customFetch({method: "GET", url: url});
+
+//     return res.result;
+// }
+
+export const getWinToLossRatioOverTime = async (daysAgo: number): Promise<number[]> => {
+    const url = `${produrl}/api/db/games/win-to-loss-ratio?daysAgo=${daysAgo}`;
+    const res: ApiResponse<number[]> = await customFetch({method: "GET", url: url});
+    return res.result;
+}
+
+
+export const getMiniStats = async (daysAgo: number): Promise<MiniStatsResponse> => {
+    const url = `${produrl}/api/db/games/stats2?daysAgo=${daysAgo}`;
+    const res: ApiResponse<MiniStatsResponse> = await customFetch({method: "GET", url: url});
+    return res.result;
+}
 export const contactSupport = async (userId: number | null, sender: string, title: string, subject: string, content: string): Promise<ApiResponse<any>> => {
     const payload = {
         userId: userId,
@@ -73,7 +142,7 @@ export const contactSupport = async (userId: number | null, sender: string, titl
         subject: subject,
         content: content
     }
-    const url = `${produrl}/api/users/support`;
+    const url = `${produrl}/api/pu/users/support`;
 
     const res: ApiResponse<any> = await customFetch({
         method: "POST",
@@ -85,7 +154,7 @@ export const contactSupport = async (userId: number | null, sender: string, titl
 }
 
 export const resumeGameInProgress = async (gameId: number): Promise<ApiResponse<any>> => {
-    const url = `${produrl}/api/games/${gameId}/resume`;
+    const url = `${produrl}/api/gm/games/${gameId}/resume`;
     const res: ApiResponse<any> = await customFetch({method: "POST", url: url});
     return res;
 }
@@ -95,7 +164,7 @@ export async function logoutUser(): Promise<ApiResponse<string>> {
         refreshToken: localStorage.getItem("refreshToken")
     }
 
-    const url = `${produrl}/api/users/logout`;
+    const url = `${produrl}/api/au/users/logout`;
 
     const res = await fetch(url, {
         method: "POST",
@@ -115,7 +184,7 @@ export async function logoutUser(): Promise<ApiResponse<string>> {
 }
 
 export async function loginUser(req: LoginRequest): Promise<ApiResponse<any>> {
-    const api = `${produrl}/api/users/login`;
+    const api = `${produrl}/api/au/users/login`;
 
     try {
         const response = await fetch(api, {

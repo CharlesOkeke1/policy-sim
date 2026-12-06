@@ -15,13 +15,8 @@ public class GameObject {
         this.rounds = rounds;
     }
 
-    public Long getGameId() {
-        return gameId;
-    }
-
-    public List<Round> getRounds() {
-        return rounds;
-    }
+    public Long getGameId() { return gameId; }
+    public List<Round> getRounds() { return rounds; }
 
     public List<SpringRoundDTO> getRoundsAsSpringDTO() {
         List<SpringRoundDTO> out = new ArrayList<>();
@@ -32,15 +27,6 @@ public class GameObject {
         return out;
     }
 
-    public void setGameId(Long gameId) {
-        this.gameId = gameId;
-    }
-
-    public void setRounds(List<Round> rounds) {
-        this.rounds = rounds;
-    }
-
-    public void addRound(Round round) {
-
-    }
+    public void setGameId(Long gameId) { this.gameId = gameId; }
+    public void setRounds(List<Round> rounds) { this.rounds = rounds; }
 }

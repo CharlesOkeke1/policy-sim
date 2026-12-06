@@ -1,6 +1,7 @@
 package org.cokeke.policysim.external;
 
 import java.util.List;
+import java.util.Map;
 
 import org.cokeke.policysim.exceptions.EmailSendException;
 import org.cokeke.policysim.security.EnvConfig;
@@ -41,5 +42,79 @@ public class SendEmail {
             throw new EmailSendException(e.getMessage());
         }
     
-    }        
+    }
+
+    public static void signUp(
+        String userEmail, 
+        String userName
+    ) {        
+        final MailtrapMail mail = MailtrapMail.builder()
+            .from(new Address(SUPPORT_EMAIL, "PolicySim Support"))
+            .to(List.of(new Address(userEmail)))
+            .templateUuid(EnvConfig.get("MAILTRAP_SIGNUP_TEMPLATE"))
+            .templateVariables(Map.of(
+                "first_name", userName
+            ))
+            .build();
+
+        try {
+            System.out.println(client.send(mail));
+        } catch (Exception e) {
+            System.out.println(e);
+            throw new EmailSendException(e.getMessage());
+        }
+    
+    }
+
+    public static void resetPassword(
+        String userEmail, 
+        String resetUrl, 
+        String userName,
+        String expiresIn
+    ) {        
+        final MailtrapMail mail = MailtrapMail.builder()
+            .from(new Address(SUPPORT_EMAIL, "PolicySim Support"))
+            .to(List.of(new Address(userEmail)))
+            .templateUuid(EnvConfig.get("MAILTRAP_RESET_PASSWORD_TEMPLATE"))
+            .templateVariables(Map.of(
+                "first_name", userName,
+                "expires_in", expiresIn,
+                "reset_url", resetUrl
+            ))
+            .build();
+
+        try {
+            System.out.println(client.send(mail));
+        } catch (Exception e) {
+            System.out.println(e);
+            throw new EmailSendException(e.getMessage());
+        }
+    }
+
+    public static void confirmResetPassword(
+        String userEmail, 
+        String userName,
+        String device,
+        String location,
+        String changedAt
+    ) {        
+        final MailtrapMail mail = MailtrapMail.builder()
+            .from(new Address(SUPPORT_EMAIL, "PolicySim Support"))
+            .to(List.of(new Address(userEmail)))
+            .templateUuid(EnvConfig.get("MAILTRAP_PASSWORD_CHANGE_SUCCESS_TEMPLATE"))
+            .templateVariables(Map.of(
+                "first_name", userName,
+                "device", device,
+                "location", location,
+                "changed_at", changedAt
+            ))
+            .build();
+
+        try {
+            System.out.println(client.send(mail));
+        } catch (Exception e) {
+            System.out.println(e);
+            throw new EmailSendException(e.getMessage());
+        }
+    }
 }

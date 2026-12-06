@@ -6,11 +6,6 @@ import darkLogo from '../assets/Policy_Sim_Logo_Dark_PNG.png';
 import NavBarItem from '../shared/NavBarItem';
 import logoutIcon from '../assets/round-logout.svg';
 import searchIcon from '../assets/search.svg';
-import { Dashboard } from '../components/Dashboard';
-import { MyGames } from '../components/MyGames';
-import { NewGame } from '../components/NewGame';
-import { GlobalRankings } from '../components/GlobalRankings';
-import { Settings } from '../components/Settings';
 import { ThemeSelector } from '../shared/ThemeSelector';
 import { useAuth } from '../services/AuthProvider';
 
@@ -30,28 +25,38 @@ import {
 import { CustomIcon } from '../shared/Icon';
 import { IoHelpOutline } from 'react-icons/io5';
 import { PiTrophy } from 'react-icons/pi';
-import { setUserTheme, THEME_DEBOUNCE_TIME } from '../services/ApiService';
+import { requestPasswordChange, setUserTheme, THEME_DEBOUNCE_TIME } from '../services/ApiService';
+import { ToTheme } from '../utils/TextFormatting';
 
 
 
 export interface ChildProps {
-  setStep: (num: number) => void;
-  setMin: (val: boolean) => void;
-  windowWidth?: number;
+  setNavBarMinimized: React.Dispatch<React.SetStateAction<boolean>>;
+  setActiveStep: React.Dispatch<React.SetStateAction<number>>;
+  windowWidth: number;
 }
 
 export type Theme = 'Light' | 'Dark' | 'System';
 
 const Home = () => {
+  const th = document.documentElement.getAttribute("data-theme");
   const router = useNavigate();
   const {user, logout} = useAuth();
   const [showUserDropdown, setShowUserDropdown] = useState(false);
-  const [currentTheme, setCurrentTheme] = useState<Theme>("Light");
+  const [currentTheme, setCurrentTheme] = useState<Theme>(ToTheme(document.documentElement.getAttribute("data-theme") || "System"));
   const [activeStep, setActiveStep] = useState(Number(sessionStorage.getItem("active_step")) ?? 0);
   const [navBarMinimized, setNavBarMinimized] = useState(false);
   //const [ActiveComponent, setActiveComponent] = useState(<Dashboard setStep={setActiveStep}/>);
   const navBarMinimizeIcon: IconType = navBarMinimized ? FaChevronRight : FaChevronLeft;
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+
+  useEffect(() => {
+    setTheme(currentTheme);
+  }, []);
+
+  // useEffect(() => {
+  //   if (user === undefined) router("/login");
+  // }, []);
 
   useEffect(() => {
     function handleResize() {
@@ -116,6 +121,10 @@ const Home = () => {
     logout();  
   }
 
+  async function requestPassChange() {
+    const res: string = await requestPasswordChange();
+  }
+
   function pushActiveStep(step: number) {
     setActiveStep(step);
     sessionStorage.setItem("active_step", JSON.stringify(step))
@@ -128,7 +137,7 @@ const Home = () => {
       <div className='left_nav_bar'>
         <div className='nav_bar_items'>
           <div className='logoBlock'>
-            <img src={currentTheme.toLocaleLowerCase() === "light" ? lightLogo : darkLogo} className='logoImg'/>
+            <img src={document.documentElement.getAttribute("data-theme") === "light" ? lightLogo : darkLogo} className='logoImg'/>
             {
               navBarMinimized ? 
               "" :
@@ -139,13 +148,13 @@ const Home = () => {
 
             }
           </div>
-          <NavBarItem minimized={navBarMinimized} onClick={() => pushActiveStep(0)} step={0} current_step={activeStep} iconPath={FaHouse} main_text='Dashboard'/>
-          <NavBarItem minimized={navBarMinimized} onClick={() => pushActiveStep(1)} step={1} current_step={activeStep} iconPath={FaGamepad} main_text='My Games' />
-          <NavBarItem minimized={navBarMinimized} onClick={() => pushActiveStep(2)} step={2} current_step={activeStep} iconPath={FaPlus} main_text='Play New Game' 
+          <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(0); router("/home/dashboard")}} step={0} current_step={activeStep} iconPath={FaHouse} main_text='Dashboard'/>
+          <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(1); router("/home/my-games")}} step={1} current_step={activeStep} iconPath={FaGamepad} main_text='My Games' />
+          <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(2); router("/home/new-game")}} step={2} current_step={activeStep} iconPath={FaPlus} main_text='Play New Game' 
           fill='var(--text-primary)' stroke={10}/>
-          <NavBarItem minimized={navBarMinimized} onClick={() => pushActiveStep(3)} step={3} current_step={activeStep} iconPath={PiTrophy} main_text='Global Rankings' 
+          <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(3); router("/home/settings")}} step={3} current_step={activeStep} iconPath={PiTrophy} main_text='Global Rankings' 
           fill='var(--text-primary)' stroke={1}/>
-          <NavBarItem minimized={navBarMinimized} onClick={() => pushActiveStep(4)} step={4} current_step={activeStep} iconPath={FaGear} main_text='Settings' />
+          <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(4); router("/home/global-rankings")}} step={4} current_step={activeStep} iconPath={FaGear} main_text='Settings' />
         </div>
         
         <div style={{justifyContent: minJustify}} className='minimizeBtnContainer'>
@@ -190,34 +199,24 @@ const Home = () => {
         {
           windowWidth <= 768 ?
           <div className='min_nav_bar'>
-            <NavBarItem minimized={navBarMinimized} onClick={() => pushActiveStep(0)} step={0} current_step={activeStep} iconPath={FaHouse} main_text='Dashboard'/>
-            <NavBarItem minimized={navBarMinimized} onClick={() => pushActiveStep(1)} step={1} current_step={activeStep} iconPath={FaGamepad} main_text='My Games' />
-            <NavBarItem minimized={navBarMinimized} onClick={() => pushActiveStep(2)} step={2} current_step={activeStep} iconPath={FaPlus} main_text='Play New Game' 
+            <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(0); router("/home/dashboard")}} step={0} current_step={activeStep} iconPath={FaHouse} main_text='Dashboard'/>
+            <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(1); router("/home/my-games")}} step={1} current_step={activeStep} iconPath={FaGamepad} main_text='My Games' />
+            <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(2); router("/home/new-game")}} step={2} current_step={activeStep} iconPath={FaPlus} main_text='Play New Game' 
             fill='var(--text-primary)' stroke={10}/>
-            <NavBarItem minimized={navBarMinimized} onClick={() => pushActiveStep(3)} step={3} current_step={activeStep} iconPath={PiTrophy} main_text='Global Rankings' 
+            <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(3); router("/home/settings")}} step={3} current_step={activeStep} iconPath={PiTrophy} main_text='Global Rankings' 
             fill='var(--text-primary)' stroke={1}/>
-            <NavBarItem minimized={navBarMinimized} onClick={() => pushActiveStep(4)} step={4} current_step={activeStep} iconPath={FaGear} main_text='Settings' />
+            <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(4); router("/home/global-rankings")}} step={4} current_step={activeStep} iconPath={FaGear} main_text='Settings' />
           </div>
           : ""
         }
         
         
         <div className='active_component'>
-          <Outlet/>
-          {(() => {
-            switch(activeStep) {
-              case 0:
-                return <Dashboard setMin={setNavBarMinimized} setStep={setActiveStep} windowWidth={windowWidth}/>
-              case 1:
-                return <MyGames setMin={setNavBarMinimized} setStep={setActiveStep} windowWidth={windowWidth}/>
-              case 2:
-                return <NewGame setStep={setActiveStep} setMin={setNavBarMinimized} windowWidth={windowWidth}/>
-              case 3:
-                return <GlobalRankings/>
-              case 4:
-                return <Settings/>
-            }
-          })()}
+          <Outlet context={{
+            setNavBarMinimized,
+            setActiveStep,
+            windowWidth
+          }} />
         </div>
       </div>
     </div>
@@ -247,11 +246,11 @@ const Home = () => {
                 <p>Profile</p>
               </div>
 
-              <div className='userdrop_profile'>
+              <div className='userdrop_profile' onClick={() => requestPassChange()}>
                 <div style={{marginTop: '5px'}}>
                   <CustomIcon icon={IoHelpOutline} strokeWidth={10} fill='black' variant="circular" size={"var(--text-logo-mark)"}/>
                 </div>
-                <p>How to play</p>
+                <p>Reset Password</p>{/*Should be how to play but this is a new feature so it stays */}
               </div>
 
               <div className='userdrop_profile' onClick={() => router("/support")}>
@@ -269,7 +268,7 @@ const Home = () => {
                 <ThemeSelector theme='System' currentTheme={currentTheme} onClick={() => setTheme("System")}/>
               </div>
             </div>
-            <div className='userdrop_row logout' onClick={() => logoutUser()}>
+            <div className='userdrop_profile logout' onClick={() => logoutUser()}>
               <img src={logoutIcon}/>
               <p>Logout</p>
             </div>

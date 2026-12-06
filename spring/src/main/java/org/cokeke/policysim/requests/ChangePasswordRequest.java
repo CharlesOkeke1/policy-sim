@@ -1,3 +1,3 @@
 package org.cokeke.policysim.requests;
 
-public record ChangePasswordRequest(String oldPassword, String newPassword) {}
+public record ChangePasswordRequest(String newPassword, String deviceInfo, String location) {}

@@ -6,6 +6,7 @@
     justify-content: center;
     height: 100vh;
     gap: var(--gap-10);
+    padding: var(--padding-md);
 }
 
 .supportPage {
@@ -99,4 +100,11 @@
 .send_email_btn:disabled {
     background: var(--line-subtle);
     cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+    .container {
+        max-width: 480px;
+        padding: var(--padding-lg);
+    }
 }

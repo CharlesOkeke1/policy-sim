@@ -25,7 +25,7 @@ export interface Difficulty {
   explanation: string
 }
 
-export const NewGame = ({setStep, setMin, windowWidth}: ChildProps) => {
+export const NewGame = ({setActiveStep, setNavBarMinimized, windowWidth}: ChildProps) => {
   const router = useNavigate();
   const [activeDifficulty, setActiveDifficulty] = useState<number>(0);
   const [activeState, setActiveState] = useState<number>(0);
@@ -40,7 +40,7 @@ export const NewGame = ({setStep, setMin, windowWidth}: ChildProps) => {
   const isMobile = windowWidth && windowWidth >= 768;
 
   useEffect(() => {
-    setMin(true);
+    setNavBarMinimized(true);
   }, []);
 
   const statesList = statesQuery.data ?? [];
@@ -123,7 +123,7 @@ export const NewGame = ({setStep, setMin, windowWidth}: ChildProps) => {
                   {
                     statesList.map((state, index) => (
                       <StateCard luck={state.luck} stateName={state.name} population={state.population} productivity={state.productivity}
-                      stability={state.stability} step={index} activeStep={activeState} onClick={() => setActiveState(index)}/>
+                      stability={state.stability} step={index} activeStep={activeState} onClick={() => setActiveState(index)} windowWidth={windowWidth}/>
                     ))
                   }
                 </div>
@@ -182,6 +182,7 @@ export const NewGame = ({setStep, setMin, windowWidth}: ChildProps) => {
                         placeholder='Random'
                         className='seed_input'
                         value={seed}
+                        type='number'
                         onChange={(event) => {
                           const val = event.target.value;
                           setSeed(Number(val.trim()));
@@ -248,7 +249,9 @@ export const NewGame = ({setStep, setMin, windowWidth}: ChildProps) => {
                 </div>
                 <p className='button_supporting'>Your game saves every month. You can leave and resume it from 
                   <a style={{textDecoration: 'underline', fontWeight: 'var(--weight-semibold)'}}
-                  > My Games.</a>
+                    onClick={() => router("/home/my-games")}>
+                    My Games.
+                  </a>
                 </p>
               </div>
             </div>

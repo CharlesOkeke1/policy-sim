@@ -8,7 +8,7 @@ export async function isUserAuthenticated(): Promise<User | undefined> {
     };
 
     try {
-        const response = await fetch(`${produrl}/api/users/me`, {
+        const response = await fetch(`${produrl}/api/au/users/me`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"

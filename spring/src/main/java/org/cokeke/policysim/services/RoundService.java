@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.cokeke.policysim.dtos.MiniStats;
 import org.cokeke.policysim.dtos.RoundWithoutGame;
 import org.cokeke.policysim.dtos.SpringRoundDTO;
 import org.cokeke.policysim.exceptions.GameNotFoundException;
@@ -55,13 +56,18 @@ public class RoundService {
         return roundRepo.save(r);
     }
 
+    @Cacheable (value = "ministats", key = "#userId + '_' + #date")
+    public MiniStats getUserMiniStats(Long userId, int date) throws GameNotFoundException {
+        return roundRepo.getUserMiniStats(userId, date).orElseThrow(() -> new GameNotFoundException("Could not find the user's games"));
+    }
+
     @Cacheable (value = "roundlist_nogame", key = "#gameId")
     public List<RoundWithoutGame> getRoundsWithoutGameObjectByGameId(Long gameId) {
         return roundListToRoundListWithoutGameObject(getRoundsByGameId(gameId));
     }
 
     @Cacheable (value = "roundlist", key = "#gameId")
-    public List<Round> getRoundsByGameId(Long gameId) {
+    public List<Round> getRoundsByGameId(Long gameId) throws GameNotFoundException {
         Game game = gameRepo.findById(gameId).orElse(null);
         if (game == null) {
             throw new GameNotFoundException("Game not found");

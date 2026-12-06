@@ -26,11 +26,11 @@ public final class AccountingPhase {
      * Compares against the world BEFORE phase 1, so a broken debt restructuring is caught too.
      */
     public static void assertSectorIdentity(World previous,
-                                            Map<StateId, StateEconomy> states,
-                                            FederalEconomy federal,
-                                            double resourceRevenue,
-                                            Map<StateId, DemandResult> demand,
-                                            SimConfig config) {
+            Map<StateId, StateEconomy> states,
+            FederalEconomy federal,
+            double resourceRevenue,
+            Map<StateId, DemandResult> demand,
+            SimConfig config) {
         double residual = federal.netWorth() - previous.federal().netWorth() - resourceRevenue;
         double nationalOutput = 0;
         for (StateEconomy now : states.values()) {

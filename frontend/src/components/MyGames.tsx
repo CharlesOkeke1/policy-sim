@@ -12,7 +12,7 @@ import { useNavigate } from 'react-router';
 import { useGameData, usePaginatedGames } from '../services/GameDataKeys';
 
 
-export const MyGames = ({setStep, windowWidth}: ChildProps) => {
+export const MyGames = ({setActiveStep, setNavBarMinimized, windowWidth}: ChildProps) => {
   const [statesQuery] = useGameData();
   const router = useNavigate();
   const pageClass = "current_page";
@@ -38,14 +38,6 @@ export const MyGames = ({setStep, windowWidth}: ChildProps) => {
   const loading = gamesQuery.isPending;
   const maxPage = Math.floor(gamesCount / PAGE_SIZE) + 1;
 
-  console.log({
-    userId: user?.id,
-    status: gamesQuery.status,
-    fetchStatus: gamesQuery.fetchStatus,
-    data: gamesQuery.data,
-    error: gamesQuery.error
-  });
-
   function incrementPage() {
     if (activePage < maxPage) {
       setActivePage(prev => prev + 1);
@@ -56,6 +48,12 @@ export const MyGames = ({setStep, windowWidth}: ChildProps) => {
     if (activePage > 1) {
       setActivePage(prev => prev - 1);
     }
+  }
+
+  function navToStep(step: number, location: string) {
+    sessionStorage.setItem("active_step", JSON.stringify(step));
+    setActiveStep(step);
+    router(`/home/${location}`);
   }
 
   return (
@@ -73,7 +71,7 @@ export const MyGames = ({setStep, windowWidth}: ChildProps) => {
                 <p style={{textWrap: 'wrap', maxWidth: '450px'}}>Every state you have governed: how it ended, and where you can pick it back up.</p>
               </div>
               <div className='dashboard_right'>
-                <div className='new_game_btn' onClick={() => setStep(2)}>
+                <div className='new_game_btn' onClick={() => navToStep(2, "new-game")}>
                   <div className='icon_bg'>
                     <div style={{marginTop: '3px'}}>
                       <CustomIcon icon={FaPlus} fill='var(--text-primary)' strokeWidth={20} variant="circular" size={"var(--text-stat)"}/>
@@ -84,7 +82,7 @@ export const MyGames = ({setStep, windowWidth}: ChildProps) => {
               </div>
             </div>
             <div className='game_page_row'>
-              <p>Showing {(activePage - 1) * PAGE_SIZE} to {stop} games</p>
+              <p>Showing {(activePage - 1) * PAGE_SIZE} to {gamesCount >= stop ? stop : gamesCount} games</p>
               <div className='page_row'>
                 <div style={{marginTop: '3px', cursor: "pointer"}} onClick={() => decrementPage()}>
                   <CustomIcon icon={FiChevronLeft} stroke='var(--text-muted)' fill='none' strokeWidth={1} variant="circular" size={"var(--text-stat)"}/>

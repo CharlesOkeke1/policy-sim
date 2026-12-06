@@ -7,7 +7,7 @@ export default function PublicLayout() {
   const router = useNavigate();
 
   useEffect(() => {
-    if (!loading && isAuthenticated) router("/home", { replace: true });
+    if (!loading && isAuthenticated) router("/home/dashboard", { replace: true });
   }, [loading, isAuthenticated, router]);
 
   if (loading || isAuthenticated) return null;

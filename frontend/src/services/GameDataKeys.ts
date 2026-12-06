@@ -1,7 +1,7 @@
 // hooks/useGameData.ts
 
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getDifficulty, getPaginatedGames, getPolicies, getStates, getUserData, getUserStats } from "./ApiService";
+import { getDifficulty, getMiniStats, getPaginatedGames, getPolicies, getStates, getUserData, getUserStats, getWinToLossRatioOverTime } from "./ApiService";
 
 export const useGameData = () => {
     return useQueries({
@@ -34,18 +34,18 @@ export const useGameData = () => {
                 queryKey: ["user_stats"],
                 queryFn: getUserStats,
                 staleTime: Infinity,
-                refetchOnMount: false,
+                refetchOnMount: true,
                 refetchOnWindowFocus: false,
-                refetchOnReconnect: false
+                refetchOnReconnect: false,
             },
             {
                 queryKey: ["user_game_data"],
                 queryFn: getUserData,
                 staleTime: Infinity,
-                refetchOnMount: false,
+                refetchOnMount: true,
                 refetchOnWindowFocus: false,
                 refetchOnReconnect: false
-            }       
+            }     
         ]
     });
 };
@@ -60,7 +60,8 @@ export const usePaginatedGames = (
     const query = useQuery({
         queryKey: ["user", userId, "_games_", start, stop],
         queryFn: () => getPaginatedGames(userId, start, stop),
-        staleTime: 1000 * 60 * 5,
+        staleTime: Infinity,
+        refetchOnMount: true,
         enabled: !!userId
     });
 
@@ -71,5 +72,55 @@ export const usePaginatedGames = (
     return {
         ...query,
         invalidateGames
+    };
+};
+
+
+export const useWinToLossRatioOverTime = (
+    daysAgo: number
+) => {
+    const queryClient = useQueryClient();
+
+    const query = useQuery({
+        queryKey: ["win_to_loss_ratio_", daysAgo],
+        queryFn: () => getWinToLossRatioOverTime(daysAgo),
+        staleTime: Infinity,
+        refetchOnMount: true,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false
+    });
+
+    const invalidateWinToLossRatio = () => queryClient.invalidateQueries({
+        queryKey: ["win_to_loss_ratio_", daysAgo]
+    });
+
+    return {
+        ...query,
+        invalidateWinToLossRatio
+    };
+};
+
+
+export const useMiniStats = (
+    daysAgo: number
+) => {
+    const queryClient = useQueryClient();
+
+    const query = useQuery({
+        queryKey: ["mini_stats_", daysAgo],
+        queryFn: () => getMiniStats(daysAgo),
+        staleTime: Infinity,
+        refetchOnMount: true,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false
+    });
+
+    const invalidateMiniStats = () => queryClient.invalidateQueries({
+        queryKey: ["mini_stats_", daysAgo]
+    });
+
+    return {
+        ...query,
+        invalidateMiniStats
     };
 };

@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router';
 import { ButtonLoader } from '../shared/ButtonLoader';
 import getDeviceInfo from '../utils/GetDeviceInfo';
 import { useAuth } from '../services/AuthProvider';
+import { fetchUserIp } from '../services/ApiService';
 
 interface LoginRequest {
     email: string;
@@ -32,11 +33,6 @@ const Login = () => {
         });
     }, []);
 
-    async function fetchUserIp(): Promise<string> {
-        const response = await fetch('https://api.ipify.org?format=json');
-        const data: { ip: string } = await response.json();
-        return data.ip;
-    }
 
     async function handleLogin() {
         setSubmitted(true);
@@ -56,12 +52,12 @@ const Login = () => {
                 sessionStorage.setItem("expirytime", res.result.tokenExpirationTime);
 
                 localStorage.setItem("refreshToken", res.result.refreshToken);
-                router("/home", { replace: true });
+                router(`/home/${res.result.sessionHash}/dashboard`, { replace: true });
             }
         } catch (error) {
             if (error instanceof TypeError) {
                 router("/server-error");
-                setError("We cant reach policysim right now")
+                setError("We cant reach policysim right now");
             }
             setError("Login failed, please try again");
         } finally {

@@ -7,7 +7,7 @@ const NotFoundPage = () => {
 
   function navToStep(step: number) {
     sessionStorage.setItem("active_step", JSON.stringify(step));
-    router("/home");
+    router("/home/dashboard");
   }
 
   return (

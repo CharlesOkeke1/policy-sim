@@ -12,7 +12,7 @@
     gap: 6px;
     padding: 14px;
     min-height: 40px;
-    width: clamp(160px, 210px, 240px);
+    width: clamp(160px, 200px, 220px);
     text-align: left;
     border-radius: 12px;
     background: var(--bg-surface);        
@@ -78,4 +78,10 @@
     justify-content: center;
     border: 1px solid var(--line); 
     box-sizing: border-box;
+}
+
+@media(max-width: 768px) {
+    .stateCardComponent {
+        width: 100%;
+    }
 }

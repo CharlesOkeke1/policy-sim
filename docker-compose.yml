@@ -1,4 +1,3 @@
-# Sized for 4 vCPUs / 16 GB. Limits total ~13.3 GB, leaving ~2.7 GB for the OS and Postgres's file cache.
 x-logging: &default-logging
   driver: json-file
   options:
@@ -24,6 +23,8 @@ services:
       - work_mem=64MB
       - -c
       - maintenance_work_mem=256MB
+    ports:
+      - "127.0.0.1:5432:5432"
     expose:
       - "5432"
     volumes:
@@ -34,8 +35,8 @@ services:
       timeout: 3s
       retries: 10
     restart: unless-stopped
-    cpus: "2.5"
-    mem_limit: "4g"
+    cpus: "2"
+    mem_limit: "2.5g"
     logging: *default-logging
 
   # 2. Spring Boot API
@@ -54,15 +55,17 @@ services:
     depends_on:
       postgres-db:
         condition: service_healthy
+      redis-spring:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/api/server/status >/dev/null || exit 1"]
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/api/pu/server/status >/dev/null || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 6
       start_period: 60s
     restart: unless-stopped
     cpus: "2.5"
-    mem_limit: "3g"
+    mem_limit: "2.5g"
     logging: *default-logging
 
   # 3. Simulation engine
@@ -84,8 +87,8 @@ services:
       redis-engine:
         condition: service_healthy
     restart: unless-stopped
-    cpus: "1.5"
-    mem_limit: "2.5g"
+    cpus: "1.25"
+    mem_limit: "2g"
     logging: *default-logging
 
   # 4. Frontend
@@ -97,10 +100,10 @@ services:
     volumes:
       - ./frontend:/app/frontend
     working_dir: /app/frontend
-    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+    command: sh -c "echo 'React Frontend workspace ready.' && tail -f /dev/null"
     restart: unless-stopped
-    cpus: "0.25"
-    mem_limit: "256m"
+    cpus: "1"
+    mem_limit: "2g"
     logging: *default-logging
 
   # 5. Redis for the engine
@@ -131,6 +134,39 @@ services:
     mem_limit: "2g"
     logging: *default-logging
 
+  redis-spring:
+    image: redis:7-alpine
+    container_name: policy_spring_redis
+    ports:
+      - "127.0.0.1:6380:6380"
+    expose:
+      - "6380"
+    command:
+      - redis-server
+      - --port
+      - "6380"
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - ${SPRING_REDIS_PASSWORD}
+      - --maxmemory
+      - 2gb
+      - --maxmemory-policy
+      - allkeys-lru
+    volumes:
+      - spring_redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -p 6380 -a \"${SPRING_REDIS_PASSWORD}\" --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    cpus: "1"
+    mem_limit: "2g"
+    environment:
+      SPRING_REDIS_PASSWORD: ${SPRING_REDIS_PASSWORD}
+    restart: unless-stopped
+
 volumes:
   pgdata:
+  spring_redis_data:
   engine_redis_data:

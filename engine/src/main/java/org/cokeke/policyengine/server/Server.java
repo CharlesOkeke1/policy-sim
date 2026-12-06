@@ -33,7 +33,7 @@ public class Server extends WebSocketServer {
     private static final Logger logger = LoggerFactory.getLogger(Server.class);
 
     public Server(GameContractService svc) {
-        super(new InetSocketAddress(8081), 16);
+        super(new InetSocketAddress(8081), 24);
         setWebSocketFactory(new SafeCloseFactory());
         this.contractService = svc;
         this.setConnectionLostTimeout(120);

@@ -2,11 +2,15 @@ package org.cokeke.policysim.services;
 
 import java.util.List;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.Instant;
 
+import org.cokeke.policysim.common.Environment;
 import org.cokeke.policysim.components.ServerStatus;
 import org.cokeke.policysim.dtos.LoginUserServiceRes;
 import org.cokeke.policysim.exceptions.AppSessionExpiredException;
+import org.cokeke.policysim.exceptions.EmailAlreadyUsedException;
+import org.cokeke.policysim.exceptions.ExpiredRequestException;
 import org.cokeke.policysim.exceptions.InsufficientPermissionsException;
 import org.cokeke.policysim.exceptions.InvalidCredentialsException;
 import org.cokeke.policysim.exceptions.LoginFailedException;
@@ -26,11 +30,15 @@ import org.cokeke.policysim.responses.GetThemeResponse;
 import org.cokeke.policysim.responses.ServerStatusResponse;
 import org.cokeke.policysim.responses.UserResponse;
 import org.cokeke.policysim.security.EnvConfig;
+import org.cokeke.policysim.security.TokenGenerator;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
+import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import jakarta.transaction.Transactional;
 
 
 @Service
@@ -41,6 +49,7 @@ public class UserService {
     private final TokenService tokenSvc;
     private final EmailRepository emailRepo;
     private final ServerStatus serverStatus;
+    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
 
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder,
         AppSessionService sessionSvc, TokenService tokenSvc, EmailRepository emailRepo,
@@ -73,6 +82,8 @@ public class UserService {
         if (email.equals("me@charlesokeke.com")) {
             user.setUserRole(Role.SUPER_USER);
         }
+
+        SendEmail.signUp(email, name);
         return repo.save(user);
     }
 
@@ -110,17 +121,52 @@ public class UserService {
         return repo.save(user);
     }
 
-    @CachePut (value = "user", key="#id")
-    public String changePassword(Long id, String currPassword, String newPassword) {
-        User user = this.getUser(id, "User with ID: " + id + " does not exist");
+    @Transactional
+    public String requestPasswordChange(Long userId) {
+        User user = getUser(userId);
+        Email email = new Email(Instant.now());
+        email.setSenderEmail(EnvConfig.get("SUPPORT_EMAIL"));
+        email.setTitle("Reset your Policysim password");
+        email.setSubject("Reset your password");
+        email.setContent("Password reset info. View at mailtrap template");
+        email.setReason("Password Reset");
+        email.setUserId(userId);
 
-        if (!encoder.matches(currPassword, user.getHash())) {
-            throw new InvalidCredentialsException("Invalid credentials");
-        }
+        String token = TokenGenerator.generateTokenString();
+        String hash = DigestUtils.sha256Hex(token);
+        email.setTokenHash(hash);
+        email.setExpiresAt(LocalDateTime.now().plusSeconds(Environment.AUTH_RESET_TIMEOUT_ms/1000));
+        String url = "https://policysim.charlesokeke.com/reset-password/" + token + "/" + Environment.AUTH_RESET_TIMEOUT_ms;
+
+        SendEmail.resetPassword(user.getEmail(), url, user.getUserName(), "15 minutes");
+
+        emailRepo.save(email);        
+        return "Password reset request successfully initiated";
+    }
+
+    @Transactional 
+    public String changePassword(String newPassword, String token, String deviceInfo, String location) {
+        String hash = DigestUtils.sha256Hex(token);
+        Email email = emailRepo.findByTokenHash(hash).orElse(null);
+
+        // The 43 char token generated that lasts 15 minutes as its the source of truth
+        if (email == null) throw new InvalidCredentialsException("Password reset request failed due to an invalid credential");
+        if (LocalDateTime.now().isAfter(email.getExpiresAt())) throw new ExpiredRequestException("Reset password URL is expired");
+
+        if (email.isUsed()) throw new EmailAlreadyUsedException("This password reset email has already been used");
+
+        User user = this.getUser(email.getUserId(), "User with ID: " + email.getUserId() + " does not exist");
 
         String passwordHash = encoder.encode(newPassword);
         user.setHash(passwordHash);
         repo.save(user);
+
+        sessionSvc.revokeAllUsersSession(user.getId());
+        tokenSvc.deleteUserToken(user.getId());
+
+        SendEmail.confirmResetPassword(user.getEmail(), user.getUserName(), deviceInfo, location, LocalDateTime.now().format(formatter));
+        email.toggleUsed(true);
+        //emailRepo.delete(email);
         return "Password changed successfully";
     }
 
@@ -208,7 +254,12 @@ public class UserService {
     public Email contactSupport(Long userId, String senderEmail, 
         String title, String subject, String content) {
         SendEmail.contactSupoort(senderEmail, title, subject, content);
-        Email newEmail = new Email(senderEmail, title, subject, content, "support");
+        Email newEmail = new Email(Instant.now());
+        newEmail.setSenderEmail(senderEmail);
+        newEmail.setTitle(title);
+        newEmail.setContent(content);
+        newEmail.setSubject(subject);
+        newEmail.setReason("support");
 
         if (userId != null) {
             newEmail.setUserId(userId);

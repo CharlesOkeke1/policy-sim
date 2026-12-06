@@ -72,3 +72,22 @@ export interface ThemeResponse {
     theme: string;
     lastChanged: string;
 }
+
+export interface MyGeoLocation {
+    countryName: string;
+    city: string;
+    locality: string;
+    postcode?: string;
+    countryCode: string;
+}
+
+export interface MiniStatsResponse {
+    avgInflation: number;
+    avgUnemployment: number;
+    avgHouseholdWealth: number;
+    avgGovernmentDebt: number;
+    avgStability: number;
+    avgRoundRank: number;
+    avgRoundScore: number;
+    avgOutput: number;
+}

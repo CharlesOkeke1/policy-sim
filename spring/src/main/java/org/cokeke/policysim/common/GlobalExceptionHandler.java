@@ -3,7 +3,9 @@ package org.cokeke.policysim.common;
 import org.cokeke.policysim.exceptions.AppSessionAlreadyExistsException;
 import org.cokeke.policysim.exceptions.AppSessionExpiredException;
 import org.cokeke.policysim.exceptions.AppSessionNotFoundException;
+import org.cokeke.policysim.exceptions.EmailAlreadyUsedException;
 import org.cokeke.policysim.exceptions.EmailSendException;
+import org.cokeke.policysim.exceptions.ExpiredRequestException;
 import org.cokeke.policysim.exceptions.GameNotFoundException;
 import org.cokeke.policysim.exceptions.InvalidContractException;
 import org.cokeke.policysim.exceptions.InvalidRequestException;
@@ -16,6 +18,7 @@ import org.cokeke.policysim.exceptions.TokenExpiredException;
 import org.cokeke.policysim.exceptions.UserAlreadyExistsException;
 import org.cokeke.policysim.exceptions.UserNotFoundException;
 import org.cokeke.policysim.exceptions.ProcessFailureException;
+import org.cokeke.policysim.exceptions.RateLimitException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -135,5 +138,26 @@ public class GlobalExceptionHandler {
         return ResponseEntity
             .status(HttpStatus.valueOf(400))
             .body(ApiResponse.error(400, ex.getMessage(), ErrorCode.PROCESS_FAILURE));
+    }
+
+    @ExceptionHandler(ExpiredRequestException.class)
+    public ResponseEntity<ApiResponse<String>> handleExpiredRequest(ExpiredRequestException ex) {
+        return ResponseEntity
+            .status(HttpStatus.valueOf(410))
+            .body(ApiResponse.error(410, ex.getMessage(), ErrorCode.RESOURCE_EXPIRED));
+    }
+
+    @ExceptionHandler(EmailAlreadyUsedException.class)
+    public ResponseEntity<ApiResponse<String>> handleExpiredRequest(EmailAlreadyUsedException ex) {
+        return ResponseEntity
+            .status(HttpStatus.valueOf(409))
+            .body(ApiResponse.error(409, ex.getMessage(), ErrorCode.RESOURCE_ALREADY_EXISTS));
+    }
+
+    @ExceptionHandler(RateLimitException.class)
+    public ResponseEntity<ApiResponse<String>> handleRateLimit(RateLimitException ex) {
+        return ResponseEntity
+            .status(HttpStatus.valueOf(429))
+            .body(ApiResponse.error(429, ex.getMessage(), ErrorCode.TOO_MANY_REQUESTS));
     }
 }

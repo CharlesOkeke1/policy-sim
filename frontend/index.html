@@ -5,13 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="icon" type="image/png" href="/Policy_Sim_Logo_Light_PNG.png" />
+    <link rel="manifest" href="/manifest.json">
 
     <style>
-      :root[data-theme="light"] { --bg-page: #F4F4F5; color-scheme: light; }
-      :root[data-theme="dark"]  { --bg-page: #0a0a0a; color-scheme: dark; }
-      html, body { background-color: var(--bg-page); }
+      :root[data-theme="light"] {
+        --bg-page: #F4F4F5;
+        --bg-surface: #FFFFFF;
+        color-scheme: light;
+      }
+
+      :root[data-theme="dark"] {
+        --bg-page: #0a0a0a;
+        --bg-surface: #191A1E;
+        color-scheme: dark;
+      }
+
+      html, body {
+        background-image: linear-gradient(
+          to bottom,
+          var(--bg-surface),
+          var(--bg-page)
+        );
+        min-height: 100vh;
+      }
     </style>
 
     <script>

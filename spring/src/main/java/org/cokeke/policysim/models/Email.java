@@ -2,6 +2,7 @@ package org.cokeke.policysim.models;
 
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.Column;
@@ -43,16 +44,21 @@ public class Email {
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(unique = true, nullable = true)
+    private String tokenHash;
+
+    @Column(nullable = true, updatable = false)
+    private LocalDateTime expiresAt;
+
+    @Column(nullable = false)
+    private boolean used;
+
+
     protected Email() {}
 
-    public Email(String senderEmail, String title, String subject, String content, String reason) {
-        this.userId = null;
-        this.senderEmail = senderEmail;
-        this.title = title;
-        this.subject = subject;
-        this.content = content;
-        this.reason = reason;
-        this.createdAt = Instant.now();
+    public Email(Instant createdAt) {
+        this.createdAt = createdAt;
+        this.used = false;
     }
 
     public Long getId() { return id; }
@@ -63,6 +69,21 @@ public class Email {
     public String getContent() { return content; }
     public String getReason() { return reason; }
     public Instant getCreatedAt() { return createdAt; }
+    public String getTokenHash() { return tokenHash; }
+    public LocalDateTime getExpiresAt() { return expiresAt; }
+    public boolean isUsed() { return this.used; }
 
+
+    public void setId(Long id) { this.id = id; }
     public void setUserId(Long userId) { this.userId = userId; }
+    public void setSenderEmail(String senderEmail) { this.senderEmail = senderEmail; }
+    public void setTitle(String title) { this.title = title; }
+    public void setSubject(String subject) { this.subject = subject; }
+    public void setContent(String content) { this.content = content; }
+    public void setReason(String reason) { this.reason = reason; }
+    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
+    public void setTokenHash(String tokenHash) { this.tokenHash = tokenHash; }
+    public void setExpiresAt(LocalDateTime expiresAt) { this.expiresAt = expiresAt; }
+    public void toggleUsed(boolean val) { this.used = val; }
+
 }

@@ -29,7 +29,7 @@ export const PieChartLegend = ({type, value, total}: RecentGameProps) => {
             </div>
             <div className='count'>
                 <p className='stateName'>{value ?? 0}</p>
-                <p className='game_date_and_progress'>{percentage ? percentage + "%" : "N/A"}</p>
+                <p className='game_date_and_progress'>{percentage ? percentage + "%" : "0.00%"}</p>
             </div>
         </div>
     )

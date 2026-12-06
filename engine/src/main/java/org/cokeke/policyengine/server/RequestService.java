@@ -7,6 +7,8 @@ import java.net.http.HttpResponse;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.cokeke.policyengine.db.*;
@@ -146,7 +148,7 @@ public class RequestService {
         String difficulty = payload.get("game").get("difficulty").asText();
         String token = payload.get("authToken").asText();
 
-        SessionDTO session = startGameSession(claims.gameId(), claims.userId(), claims.contractId(), token);
+        SessionDTO session = startGameSession(claims.gameId(), claims.userId(), claims.contractId(), token).join();
         if (session == null) return new EngineServerResponse<String>("Failed to create session", ZonedDateTime.now().format(DateTimeFormatter.ISO_INSTANT));
 
         this.engine = new Engine(seed);
@@ -197,19 +199,19 @@ public class RequestService {
      * 
      * @return Session Object returned from backend.
      */
-    public SessionDTO startGameSession(Long gameId, Long userId, String contractId, String token) {
-        String api = PROD_URL + "/api/games/session";
+    public CompletableFuture<SessionDTO> startGameSession(Long gameId, Long userId, String contractId, String token) {
+        String api = PROD_URL + "/api/gm/games/session";
         try {
             SessionInitDTO body = new SessionInitDTO(gameId, userId, contractId);
-            ApiResponse<SessionDTO> response = postToSpring("POST", body, api, SessionDTO.class, token);
-            return response.result();
+            return postToSpring("POST", body, api, SessionDTO.class, token)
+            .thenApply(ApiResponse::result);
         } catch (Exception e) {
             e.printStackTrace();
             throw new IllegalArgumentException("Cannot create game", e);
         }
     }
 
-    private <T> ApiResponse<T> postToSpring(
+    private <T> CompletableFuture<ApiResponse<T>> postToSpring(
         String method,
         Object body,
         String url,
@@ -217,7 +219,7 @@ public class RequestService {
         String token
     ) {
         if (token == null) token = gameConfig.getAuthToken();
-        
+
         try {
             String stringified = body == null
                 ? ""
@@ -234,28 +236,31 @@ public class RequestService {
                 .method(method, publisher)
                 .build();
 
-            HttpResponse<String> response = client.send(
-                request,
-                HttpResponse.BodyHandlers.ofString()
-            );
-
             JavaType responseType = mapper.getTypeFactory()
                 .constructParametricType(ApiResponse.class, resultType);
 
-            System.out.println("Response code: " + response.statusCode());
-            System.out.println("Request path: " + request.uri().toString().substring(24));
-            return mapper.readValue(response.body(), responseType);
+            return client.sendAsync(
+                request,
+                HttpResponse.BodyHandlers.ofString()
+            ).thenApply(response -> {
+                try {
+                    System.out.println("Response code: " + response.statusCode());
+                    System.out.println("Request path: " + request.uri().toString().substring(24));
+
+                    return mapper.readValue(response.body(), responseType);
+                } catch (Exception e) {
+                    throw new CompletionException(e);
+                }
+            });
 
         } catch (Exception e) {
-            throw new IllegalArgumentException(e.getMessage());
+            return CompletableFuture.failedFuture(e);
         }
     }
 
     private EngineServerResponse<List<SpringRoundDTO>> getRound(JsonNode payload) {
-        String policyId = payload.get("policyId").asText();
-        String state = payload.get("stateId").asText();
-        PolicyId id = PolicyId.valueOf(policyId);
-        StateId stateId = new StateId(state);
+        PolicyId id = PolicyId.valueOf(payload.get("policyId").asText());
+        StateId stateId = new StateId(payload.get("stateId").asText());
 
         List<SpringRoundDTO> rounds = requireEngine().getRound(stateId, id);
 
@@ -277,7 +282,6 @@ public class RequestService {
             e.printStackTrace();
         }
         
-
         Long gameId = gameConfig.getGameId();
         String stateId = payload.get("stateId").asText();
         RankedOutput rankedState = dbRepo.rankState(gameId, stateId);
@@ -285,10 +289,11 @@ public class RequestService {
         double score = rankedState.score();
         int rank = rankedState.rank();
         
-        String api = PROD_URL + "/api/games/save/" + gameId;
+        String api = PROD_URL + "/api/gm/games/save/" + gameId;
         try {
             FinishGameDTO body = new FinishGameDTO(score, rank);
-            ApiResponse<Object> response = postToSpring("POST", body, api, Object.class, null);
+            ApiResponse<Object> response = postToSpring("POST", body, api, Object.class, null)
+            .join();
             
             return "Game saved successfully";
         } catch (Exception e) {
@@ -319,10 +324,11 @@ public class RequestService {
         double score = rankedState.score();
         int rank = rankedState.rank();
         
-        String api = PROD_URL + "/api/games/" + gameId;
+        String api = PROD_URL + "/api/db/games/" + gameId;
         try {
             FinishGameDTO body = new FinishGameDTO(score, rank);
-            ApiResponse<Object> response = postToSpring("PUT", body, api, Object.class, null);
+            ApiResponse<Object> response = postToSpring("PUT", body, api, Object.class, null)
+            .join();
             
             cleanUp();
             dbRepo.deleteGame(gameId);
@@ -335,7 +341,7 @@ public class RequestService {
     }
 
     public void pushToSpring() {
-        String api = PROD_URL + "/api/games/rounds/batchUpload";
+        String api = PROD_URL + "/api/gm/games/rounds/batchUpload";
         Long gameId = gameConfig.getGameId();
         GameObject game = dbRepo.getGame(gameId);
         SpringUploadData payload = new SpringUploadData(game.getRoundsAsSpringDTO(), gameConfig.getGameId());

@@ -6,54 +6,61 @@ import { StatCard } from '../shared/StatCard';
 import { MiniStatCard } from '../shared/MiniStatCard';
 import { RecentGame } from '../shared/RecentGame';
 import {
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  PieChart,
-  BarChart, 
-  Bar,
-  Pie, 
-  Cell
+    ResponsiveContainer,
+    LineChart,
+    Line,
+    XAxis,
+    YAxis,
+    CartesianGrid,
+    Tooltip,
+    Legend,
+    PieChart,
+    BarChart, 
+    Bar,
+    Pie, 
+    Cell
 } from 'recharts';
 import { PieChartLegend } from '../shared/PieChartLegend';
 import { RecentActivity } from '../shared/RecentActivity';
 import { customFetch, produrl } from '../utils/FetchWrapper';
 import { formatDate } from '../utils/Formatting';
-import { useNavigate } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import type { ChildProps } from '../pages/Home';
 import { FaPlus } from 'react-icons/fa6';
 import { CustomIcon } from '../shared/Icon';
 import { forkJoin } from 'rxjs';
 import { API_DELAY, getUserData, getUserStats } from '../services/ApiService';
 import PageLoader from '../shared/PageLoader';
-import type { ApiResponse, Stat } from '../dtos/Models';
+import type { ApiResponse, MiniStatsResponse, Stat } from '../dtos/Models';
 import { LengthElement } from '../shared/LengthElement';
-import { useGameData } from '../services/GameDataKeys';
+import { useGameData, useMiniStats, useWinToLossRatioOverTime } from '../services/GameDataKeys';
 
-export interface EconomyData {
+export interface WinLossRatioData {
     name: string;
-    population: number;
-    productivity: number;
-    priceLevel: number;
-    governmentDebt: number;
-    stability: number;
+    winToLossRatio: string | number;
 }
 
-export const Dashboard = ({setStep, windowWidth}: ChildProps) => {
-    const [days, setDays] = useState("");
+export const Dashboard = ({setActiveStep, setNavBarMinimized, windowWidth}: ChildProps) => {
+    const [days, setDays] = useState("7");
+    const {sessionHash} = useParams<{sessionHash: string}>();
     const [showDayDrop, setShowDayDrop] = useState(false);
     const statsQuery = useGameData()[3];
     const userDataQuery = useGameData()[4];
+    const miniStatsQuery = useMiniStats(parseInt(days));
+    const winLossRatioQuery = useWinToLossRatioOverTime(parseInt(days));
     const isMobile = windowWidth && windowWidth >= 768;
+    const router = useNavigate();
 
     const userStats: any = statsQuery.data ?? undefined;
     const userGames: any = userDataQuery.data ?? undefined;
-    const loading = statsQuery.isPending || userDataQuery.isPending;
+    const dataArr: number[] = winLossRatioQuery.data ?? [];
+    const miniStats: MiniStatsResponse | undefined = miniStatsQuery.data ?? undefined;
+    const data: WinLossRatioData[] = dataArr?.map((value, index) => ({
+        name: `${index + 1}`,
+        winToLossRatio: value.toFixed(2),
+    }));
+
+    const loading = statsQuery.isPending || userDataQuery.isPending || winLossRatioQuery.isPending || miniStatsQuery.isPending;
 
     const outcomes = [
         { name: 'Completed', value: userStats?.completed },
@@ -67,22 +74,9 @@ export const Dashboard = ({setStep, windowWidth}: ChildProps) => {
     })) : [];
     const COLORS = ['var(--status-good)', 'var(--status-warn)', 'var(--status-bad)'];
 
-    //Dummy data
-    const data: EconomyData[] = [
-        { name: "1", population: 89.0, productivity: 95.6, priceLevel: 78.3, governmentDebt: 82.0, stability: 65.4 },
-        { name: "2", population: 75.0, productivity: 82.4, priceLevel: 62.5, governmentDebt: 45.0, stability: 78.2 },
-        { name: "3", population: 57.0, productivity: 91.3, priceLevel: 69.6, governmentDebt: 56.0, stability: 69.5 },
-        { name: "4", population: 81.0, productivity: 74.8, priceLevel: 59.2, governmentDebt: 29.0, stability: 81.6 },
-        { name: "5", population: 50.0, productivity: 68.2, priceLevel: 55.7, governmentDebt: 31.0, stability: 72.8 },
-        { name: "6", population: 48.0, productivity: 86.1, priceLevel: 65.4, governmentDebt: 27.0, stability: 84.3 },
-        { name: "7", population: 58.0, productivity: 71.5, priceLevel: 57.8, governmentDebt: 34.0, stability: 63.7 },
-        { name: "8", population: 30.0, productivity: 77.9, priceLevel: 60.6, governmentDebt: 22.0, stability: 88.1 },
-        { name: "9", population: 32.0, productivity: 89.2, priceLevel: 67.3, governmentDebt: 49.0, stability: 70.6 },
-        { name: "10", population: 37.0, productivity: 62.7, priceLevel: 53.9, governmentDebt: 18.0, stability: 75.9 },
-    ];
-
     function toNewGame() {
-        setStep(2);
+        setActiveStep(2);
+        router(`/home/new-game`);
     }
 
     function setActiveDay(day: string) {
@@ -153,39 +147,43 @@ export const Dashboard = ({setStep, windowWidth}: ChildProps) => {
                 </div>
 
                 <div className='stats'>
-                    <StatCard label='Games played' stat={userGames?.length ?? "N/A"} supporting='Up 2 vs previous 30 days'></StatCard>
-                    <StatCard label='Average score' stat={userStats && userStats?.avgScore ? userStats?.avgScore.toFixed(2) : "N/A"} supporting='Up 4.3 vs previous 30 days'></StatCard>
-                    <StatCard label='Finished ranked #1' stat={userStats?.finishedFirst} supporting='Up 1 vs previous 30 days'></StatCard>
+                    <StatCard label='Games played' stat={userGames?.length ?? "0"} supporting={'Down 2 vs previous ' + days + ' days'}></StatCard>
+                    <StatCard label='Average score' stat={userStats && userStats?.avgScore ? userStats?.avgScore.toFixed(2) : "0"} supporting={'Up 4.3 vs previous ' + days + ' days'}></StatCard>
+                    <StatCard label='Finished ranked #1' stat={userStats?.finishedFirst} supporting={'Up 1 vs previous ' + days + ' days'}></StatCard>
                     <StatCard label='Months governed' stat={userStats?.monthsGoverned} supporting={'About ' + Math.floor(userStats?.monthsGoverned/12) + ' simulated years'}></StatCard>
                 </div>
 
                 <div className='previous_games'>
                     <div className='chart_container'>
                         <div>
-                            <p className='chart_header'>Final score and stability, by game</p>
-                            <p className='chart_sub_header'>Your last 12 games, oldest first. Both on a 0–100 scale.</p>
+                            <p className='chart_header'>How you've performed over time</p>
+                            <p className='chart_sub_header'>Win / Loss ratio over the past {days} days</p>
                         </div>
-                        <div style={{ minWidth: '100%', height: 300}}>
-                            <ResponsiveContainer style={{ minWidth: '100%', height: 300 }}>
-                                <LineChart data={data} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-                                <CartesianGrid stroke="var(--text-primary)" strokeDasharray="3 3" />
-                                <XAxis tick={{ fill: "var(--text-secondary)" }} dataKey="name"/>
-                                <YAxis tick={{ fill: "var(--text-secondary)" }}/>
-                                <Tooltip />
-                                <Legend />
-                                <Line type="monotone" name="Population" dataKey="population" stroke="#8884d8"/>
-                                <Line type="monotone" name="Productivity" dataKey="productivity" stroke="#82ca9d"/>
-                                <Line type="monotone" name="Price Level" dataKey="priceLevel" stroke="#ffc658"/>
-                                <Line type="monotone" name="Government Debt" dataKey="governmentDebt" stroke="#ff8042"/>
-                                <Line type="monotone" name="Stability" dataKey="stability" stroke="#0088fe"/>
-                                </LineChart>
-                            </ResponsiveContainer>
-                        </div>    
+                        
+                        <div style={{ width: '100%', height: 300, alignItems: 'center', justifyContent: 'center', display: 'flex'}}>
+                        {
+                            data && data.length > 0 ?
+                                <ResponsiveContainer style={{ width: '100%', height: 300 }}>
+                                    <LineChart data={data} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
+                                    <CartesianGrid stroke="var(--text-primary)" strokeDasharray="3 3" />
+                                    <XAxis textAnchor="start" tick={{ fill: "var(--text-secondary)" }} dataKey="name"/>
+                                    <YAxis tick={{ fill: "var(--text-secondary)" }}/>
+                                    <Tooltip />
+                                    <Legend />
+                                    <Line type="monotone" name="Win/Loss Ratio" dataKey="winToLossRatio" stroke="#ff8042"/>
+                                    </LineChart>
+                                </ResponsiveContainer>
+                            :
+                            <div className='recent_games_container'>
+                                <p>No recent games to show</p>
+                            </div> 
+                        } 
+                        </div>                   
                     </div>
                     <div className='recent_games'>
                         <div className='recent_games_header'>
                             <p className='recent_games_text'>Recent games</p>
-                            <p className='view_all' onClick={() => setStep(1)}>View all</p>
+                            <p className='view_all' onClick={() => {setActiveStep(1); router(`/home/my-games`)}}>View all</p>
                         </div>
                         {
                             userGames?.length ? 
@@ -214,17 +212,17 @@ export const Dashboard = ({setStep, windowWidth}: ChildProps) => {
                     <div className='mini_stats_container'>
                         <div>
                             <p className='chart_header'>How your economies ended</p>
-                            <p className='chart_sub_header'>Averages at the final month of your completed games, against the previous 30 days.</p>
+                            <p className='chart_sub_header'>Averages at the final month of your completed games, against the previous {days} days.</p>
                         </div>
                         <div className='mini_stats'>
-                            <MiniStatCard label='Inflation (annual)' stat='TODO' supporting='Down 0.4 points'></MiniStatCard>
-                            <MiniStatCard label='Unemployment' stat='TODO' supporting='Down 0.4 points'></MiniStatCard>
-                            <MiniStatCard label='Debt / GDP' stat='TODO' supporting='Down 0.4 points'></MiniStatCard>
-                            <MiniStatCard label='Stability' stat='TODO' supporting='Down 0.4 points'></MiniStatCard>
-                            <MiniStatCard label='Real growth (annual)' stat='TODO' supporting='Down 0.4 points'></MiniStatCard>
-                            <MiniStatCard label='Average final rank' stat='TODO' supporting='Down 0.4 points'></MiniStatCard>
-                            <MiniStatCard label='Inflation (annual)' stat='TODO' supporting='Down 0.4 points'></MiniStatCard>
-                            <MiniStatCard label='Unemployment' stat='TODO' supporting='Down 0.4 points'></MiniStatCard>
+                            <MiniStatCard label='Inflation (%)' stat={miniStats?.avgInflation} supporting='Down 0.4 points'></MiniStatCard>
+                            <MiniStatCard label='Unemployment (%)' stat={miniStats?.avgUnemployment} supporting='Down 0.4 points'></MiniStatCard>
+                            <MiniStatCard label='Household Wealth (mil)' stat={miniStats?.avgHouseholdWealth} supporting='Down 0.4 points'></MiniStatCard>
+                            <MiniStatCard label='Stability' stat={miniStats?.avgStability} supporting='Down 0.4 points'></MiniStatCard>
+                            <MiniStatCard label='Real growth (%)' stat={miniStats?.avgOutput} supporting='Down 0.4 points'></MiniStatCard>
+                            <MiniStatCard label='Final round rank' stat={miniStats?.avgRoundRank} supporting='Down 0.4 points'></MiniStatCard>
+                            <MiniStatCard label='Government Debt (mil)' stat={miniStats?.avgGovernmentDebt} supporting='Down 0.4 points'></MiniStatCard>
+                            <MiniStatCard label='Final round score' stat={miniStats?.avgRoundScore} supporting='Down 0.4 points'></MiniStatCard>
                         </div>
                     </div>
                     <div className='recent_games'>
@@ -309,7 +307,7 @@ export const Dashboard = ({setStep, windowWidth}: ChildProps) => {
                         </div>                
                     </div>
                     :
-                    <div className='thick_nav'>To view charts please visit us on a Laptop / Desktop</div>
+                    <div className='thick_nav'>To view charts please visit us on a Laptop / Desktop or use a larger screen</div>
                 }
             </div>
             }

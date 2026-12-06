@@ -65,7 +65,7 @@ const SignUp = () => {
             password: password
         };
 
-        const api = `${produrl}/api/users`;
+        const api = `${produrl}/api/au/users`;
         
         try {
             const res: ApiResponse<any> = await fetch(api, {
@@ -79,7 +79,7 @@ const SignUp = () => {
             })
             .then((res) => {return res.json(); });
 
-            if (res.code === 200) {
+            if (res.code === 201) {
                 router("/login", {replace: true});
             } else {
                 setFailed(true);

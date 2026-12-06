@@ -7,6 +7,7 @@ import java.util.List;
 import org.cokeke.policysim.common.ApiResponse;
 import org.cokeke.policysim.common.Environment;
 import org.cokeke.policysim.dtos.Difficulty;
+import org.cokeke.policysim.dtos.MiniStats;
 import org.cokeke.policysim.dtos.Policy;
 import org.cokeke.policysim.dtos.ResumeGameSvcRes;
 import org.cokeke.policysim.dtos.StatePreview;
@@ -88,7 +89,7 @@ public class GameController {
             game.isCompleted(), game.getScore(), game.getRank(), game.getDifficulty()));
         ApiResponse<GameSessionResponse> body = ApiResponse.ok(201, gameResponse);
         return ResponseEntity
-                .created(URI.create("/api/games"))
+                .created(URI.create("/api/gm/games"))
                 .body(body);
     } 
 
@@ -184,12 +185,19 @@ public class GameController {
 
     @GetMapping(Environment.PAGINATED_GAMES_BY_ID)
     public ResponseEntity<ApiResponse<PaginatedGamesResponse>> getPaginatedGames(@RequestParam int start, @RequestParam int stop, @PathVariable Long userId) {
-        List<Game> games = gameService.getPaginatedGames(start, stop, userId);
-        List<GameResponse> out = new ArrayList<>();
-        int count = gameService.getUserGameCount(userId);
-        for (Game game : games) {
-            out.add(gameService.gameToGameResponse(game));
-        }
-        return ResponseEntity.ok(ApiResponse.ok(new PaginatedGamesResponse(out, count)));
+        PaginatedGamesResponse res = gameService.getPaginatedGames(start, stop, userId);
+        return ResponseEntity.ok(ApiResponse.ok(res));
     } 
+
+    @GetMapping(Environment.WIN_TO_LOSS_RATIO)
+    public ResponseEntity<ApiResponse<List<Double>>> winToLossRatioOverTime(@RequestParam int daysAgo) {
+        List<Double> result = gameService.getWinToLossRatioOverTime(holder.getCurrentUserId(), daysAgo);
+        return ResponseEntity.ok(ApiResponse.ok(result));
+    }
+
+    @GetMapping(Environment.MINI_STATS)
+    public ResponseEntity<ApiResponse<MiniStats>> miniStats(@RequestParam int daysAgo) {
+        MiniStats result = gameService.getUserDashboardStats(holder.getCurrentUserId(), daysAgo);
+        return ResponseEntity.ok(ApiResponse.ok(result));
+    }
 }

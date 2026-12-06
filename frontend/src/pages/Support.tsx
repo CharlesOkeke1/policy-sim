@@ -37,7 +37,7 @@ const Support = () => {
 
         if (res.code > 200 && res.code < 210) {
             setSubmitted(false);
-            router("/home");
+            router("/home/dashboard");
         }
 
         setError(res.error ? res.message: "");        
@@ -45,7 +45,7 @@ const Support = () => {
 
     function backToApplication() {
         sessionStorage.setItem("active_step", JSON.stringify(0));
-        router("/home");
+        router("/home/dashboard");
     }
 
     return (
@@ -55,7 +55,7 @@ const Support = () => {
                     <div style={{marginTop: '3px', cursor: "pointer"}}>
                         <CustomIcon icon={FiChevronLeft} stroke='var(--text-muted)' fill='none' strokeWidth={1} variant="circular" size={"var(--text-stat)"}/>
                     </div>
-                    <a className='save_and_exit'>Back to PolicySim</a>
+                    <a className='save_and_exit' style={{textDecoration: 'underline'}}>Back to PolicySim</a>
                 </div>
                 <p className='dashboard_main'>Contact Support</p>
                 <p style={{textWrap: 'wrap', fontSize: "var(--text-body)", color: "var(--text-muted)"}}>Found a bug, lost a game, or have an idea? Tell us and we will reply by email.</p>

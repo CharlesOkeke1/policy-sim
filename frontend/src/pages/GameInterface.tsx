@@ -138,7 +138,7 @@ export const GameInterface = () => {
 
     function addToChart(round: any) {
         setChartData(prev => [...prev, {
-            month: round.currentMonth,
+            month: round?.currentMonth,
             targetInflation: 2.4,
             inflation: round.lastInflation * 100,
             unemployment: round.unemployment * 100
@@ -158,23 +158,22 @@ export const GameInterface = () => {
         if (currentMonth < totalRounds) { 
             res = await postToServer("ADVANCE_ROUND", advancePayload);
             console.log(`ADVANCE_ROUND took: [${displayElapsedTime(start)} ms]`);
-        } else if (currentMonth === totalRounds) {
+        } else if (currentMonth >= totalRounds) {
+            setGameFinished(true);
             const finishPayload = { gameId: gameData.game.id, stateId: activeState.state.id }
             res = await postToServer("FINISH_GAME", finishPayload);
-            router("/home");
+            
             if (res.success) {
+                await invalidateuserDataQueries();
                 closeConnection(1000, "Game has finished");
-                navToStep(0);
-                setGameFinished(true);
-                queryClient.invalidateQueries({ queryKey: ['user_game_data'] });
-                queryClient.invalidateQueries({ queryKey: ["user", user?.id, "_games"] });
+                navToStep(0, "dashboard");
             }
         }
         
         const userData = res?.data?.result?.find((el: any) => el.stateId === activeState.state.id);
         setCurrentMonth(userData?.currentMonth);
         setRoundData(res?.data.result);
-        addToChart(userData)
+        if (currentMonth !== totalRounds) addToChart(userData);
         setUserRoundData(userData);
         return res;
     }
@@ -193,10 +192,18 @@ export const GameInterface = () => {
         console.log("Connection successfully closed");
     }
 
+    async function invalidateuserDataQueries() {
+        await queryClient.invalidateQueries({ queryKey: ['user_game_data'] });
+        await queryClient.invalidateQueries({ queryKey: ['user_stats'] });
+        await queryClient.invalidateQueries({ queryKey: ['win_to_loss_ratio_'] });
+        await queryClient.invalidateQueries({ queryKey: ['mini_stats_'] });
+        await queryClient.invalidateQueries({ queryKey: ["user", user?.id, "_games"] });
+    }
+
     async function createGame() {
         const start =  Date.now();
         const res: ApiResponse<string> = await 
-        customFetch({url: `${produrl}/api/tokens/${sessionStorage.getItem("userId")}`,
+        customFetch({url: `${produrl}/api/gm/tokens/${sessionStorage.getItem("userId")}`,
         method: "GET"});
         const token = res.result;
 
@@ -208,7 +215,7 @@ export const GameInterface = () => {
         };
 
         try {
-            const res: any = await customFetch({method: "POST", url: `${produrl}/api/games`,
+            const res: any = await customFetch({method: "POST", url: `${produrl}/api/gm/games`,
                 body: payload
             })
 
@@ -239,7 +246,7 @@ export const GameInterface = () => {
 
     function closeUp(resSuccess: boolean) {
         if (resSuccess) {
-            navToStep(0);
+            navToStep(0, "dashboard");
             closeConnection(1000, "Game has been saved");
             queryClient.invalidateQueries({ queryKey: ['user_game_data'] });
             queryClient.invalidateQueries({ queryKey: ["user", user?.id, "_games"] });
@@ -253,16 +260,17 @@ export const GameInterface = () => {
         closeUp(res?.success);
     }
 
-    function pauseGame() {
+    async function pauseGame() {
         setPaused(true);
         setPauseTime((new Date(Date.now())).toString());
-        postToServer("SAVE_GAME", null);
+        // const id = activeState && activeState.state ? activeState.state.id : gameData.game.stateId;
+        // const res: any = await postToServer("SAVE_GAME", {stateId: id});
     }
 
     function resumeGame() { setPaused(false); }
 
     async function getPolicies() {
-        const url = `${produrl}/api/games/policies`;
+        const url = `${produrl}/api/gm/games/policies`;
         const res: any = await customFetch({method: "GET", url: url});
         setPolicyList(res.result);
     }
@@ -290,7 +298,6 @@ export const GameInterface = () => {
                     console.error("Play round error", event);
                     reject();
                 }
-
                 // Process successful responses
                 socket.onmessage = (e) => {
                     let resp;
@@ -330,9 +337,9 @@ export const GameInterface = () => {
         }
     }
 
-    function navToStep(step: number) {
+    function navToStep(step: number, location: string) {
         sessionStorage.setItem("active_step", JSON.stringify(step));
-        router("/home");
+        router(`/home/${location}`);
     }
 
     function formatValue(num: number): string {
@@ -463,7 +470,7 @@ export const GameInterface = () => {
                                     </div>
                                 </div>                                
                                 <button className='next_round' onClick={() => playRound()} disabled={currentPolicy === null || currentPolicy === undefined || gameFinished}>
-                                    { currentMonth === totalRounds ?
+                                    { currentMonth >= totalRounds ?
                                         <p>Finish Game</p> : <p>Advance to Month {(userRoundData?.currentMonth ?? 0) + 1}</p>
                                     }
                                 </button>
@@ -561,7 +568,7 @@ export const GameInterface = () => {
                                     <p>Start Game</p>
                                 </button>
                             </div>
-                            <a className='modal_button' onClick={() => navToStep(2)}> Change game configuration.</a>
+                            <a className='modal_button' onClick={() => navToStep(2, "new-game")}> Change game configuration.</a>
                         </div>
                     </div>
                 </>

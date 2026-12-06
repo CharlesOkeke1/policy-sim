@@ -21,7 +21,7 @@ export default function App() {
 
     async function getServerStatus() {
         try {
-            const url = `${produrl}/api/server/status`;
+            const url = `${produrl}/api/pu/server/status`;
             const response = await fetch(url, {
                 method: "GET",
                 headers: {

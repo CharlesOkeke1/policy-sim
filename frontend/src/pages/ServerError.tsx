@@ -20,7 +20,7 @@ const ServerError = () => {
                 setCountDown(currentCount => {
                     if (currentCount > 0) return currentCount - 1;
 
-                    authenticate();
+                    retry();
                     setAutoRetry(curr => { return curr + 1; });
                     return FAILED_AUTH_RETRY + mult;
                 });
@@ -36,7 +36,7 @@ const ServerError = () => {
     function retry() {
         try {
             authenticate();
-            if (user != null) router("/home");
+            if (user !== undefined) router("/home/dashboard");
         } catch {
             router("/login");
         }

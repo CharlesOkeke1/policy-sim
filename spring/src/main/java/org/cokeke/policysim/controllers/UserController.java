@@ -88,7 +88,7 @@ public class UserController {
 
         LocalDateTime expTime = session.getRefreshTokenExpiryTime();
         LoginResponse userResponse = new LoginResponse(u.getId(), u.getEmail(),
-        u.getUserName(), tokenString, expTime, session.getRefreshToken(), 
+        u.getUserName(), session.getSessionHash(), expTime, session.getRefreshToken(), 
         session.getCreatedAt(), session.getId(), u.getUserRole());
 
         return ResponseEntity.ok()
@@ -118,8 +118,8 @@ public class UserController {
         UserResponse userResponse = new UserResponse(u.getId(), u.getEmail(), u.getUserName(), null);
         ApiResponse<UserResponse> body = ApiResponse.ok(201, userResponse);
         return ResponseEntity
-                .created(URI.create("/api/users/" + userResponse.id()))
-                .body(body);
+            .created(URI.create("/api/au/users/" + userResponse.id()))
+            .body(body);
     }
 
     @GetMapping(Environment.USERS)
@@ -145,8 +145,14 @@ public class UserController {
     }
 
     @PutMapping(Environment.CHANGE_PASSWORD)
-    public ResponseEntity<ApiResponse<ChangePasswordResponse>> changePassword(@RequestBody ChangePasswordRequest request) {
-        ChangePasswordResponse response = new ChangePasswordResponse(userSvc.changePassword(holder.getCurrentUserId(), request.oldPassword(), request.newPassword()));
+    public ResponseEntity<ApiResponse<ChangePasswordResponse>> changePassword(@RequestBody ChangePasswordRequest request, @RequestParam String token) {
+        ChangePasswordResponse response = new ChangePasswordResponse(userSvc.changePassword(request.newPassword(), token, request.deviceInfo() ,request.location()));
+        return ResponseEntity.ok(ApiResponse.ok(response));
+    }
+
+    @PostMapping(Environment.REQUEST_CHANGE_PASSWORD)
+    public ResponseEntity<ApiResponse<String>> requestChangePassword() {
+        String response = userSvc.requestPasswordChange(holder.getCurrentUserId());
         return ResponseEntity.ok(ApiResponse.ok(response));
     }
 
@@ -204,7 +210,7 @@ public class UserController {
             .build();
 
         MeResponse res = new MeResponse(u.getId(), u.getEmail(),
-        u.getUserName(), tokenString, session.getSessionExpiryTime(), 
+        u.getUserName(), session.getSessionHash(), session.getSessionExpiryTime(), 
         session.getRefreshToken(), session.getCreatedAt(), 
         session.getId(), u.getUserRole());
 
