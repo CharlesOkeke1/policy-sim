@@ -79,7 +79,7 @@ const SignUp = () => {
             })
             .then((res) => {return res.json(); });
 
-            if (res.code === 201) {
+            if (res.code === 201 || res.code === 200) {
                 router("/login", {replace: true});
             } else {
                 setFailed(true);

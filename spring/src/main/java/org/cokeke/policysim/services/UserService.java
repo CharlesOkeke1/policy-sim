@@ -144,8 +144,7 @@ public class UserService {
         return "Password reset request successfully initiated";
     }
 
-    @Transactional 
-    public String changePassword(String newPassword, String token, String deviceInfo, String location) {
+    public User getUserByEmailHash(String token) {
         String hash = DigestUtils.sha256Hex(token);
         Email email = emailRepo.findByTokenHash(hash).orElse(null);
 
@@ -156,6 +155,14 @@ public class UserService {
         if (email.isUsed()) throw new EmailAlreadyUsedException("This password reset email has already been used");
 
         User user = this.getUser(email.getUserId(), "User with ID: " + email.getUserId() + " does not exist");
+        return user;
+    }
+
+    @Transactional 
+    public String changePassword(String newPassword, String token, String deviceInfo, String location) {
+        String hash = DigestUtils.sha256Hex(token);
+        Email email = emailRepo.findByTokenHash(hash).orElse(null);
+        User user = getUserByEmailHash(token);
 
         String passwordHash = encoder.encode(newPassword);
         user.setHash(passwordHash);

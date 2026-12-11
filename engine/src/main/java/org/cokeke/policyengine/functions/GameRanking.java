@@ -84,6 +84,7 @@ public final class GameRanking {
             double shortfall = Math.min(0, scores.get(i) - mean);
             downside += weight(i, n) * shortfall * shortfall;
         }
+        
         double downsideDeviation = Math.sqrt(downside / weightSum);
 
         return mean - DOWNSIDE_PENALTY * downsideDeviation;

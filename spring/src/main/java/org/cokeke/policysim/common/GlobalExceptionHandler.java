@@ -40,7 +40,6 @@ public class GlobalExceptionHandler {
             .body(ApiResponse.error(409, ex.getMessage(), ErrorCode.RESOURCE_ALREADY_EXISTS));
     }
 
-
     @ExceptionHandler(GameNotFoundException.class)
     public ResponseEntity<ApiResponse<String>> handleGameNotFound(GameNotFoundException ex) {
         return ResponseEntity

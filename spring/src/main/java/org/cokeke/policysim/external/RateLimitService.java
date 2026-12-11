@@ -37,6 +37,22 @@ public class RateLimitService implements DisposableBean {
         this.mapper.findAndRegisterModules();
     }
 
+    public void registerUserAuLimit(Long userId) {
+        String key = "rate_limit:au" + ":" + userId;
+        RateLimitState state = new RateLimitState(RateLimitCategories.categories.get("au") - 1, LocalDateTime.now().plus(WINDOW));
+
+        try {
+            String payload = mapper.writeValueAsString(state);
+            commands.setex(
+                key,
+                Duration.between(LocalDateTime.now(), LocalDateTime.now().plus(WINDOW)).toSeconds(),
+                String.valueOf(payload)
+            );
+        } catch (JsonProcessingException e) {
+            e.printStackTrace();
+        }
+    }
+
     public RateLimitState isAllowed(Long userId, String group) {
         String key = "rate_limit:" + group + ":" + userId;
         String stateJson = commands.get(key);

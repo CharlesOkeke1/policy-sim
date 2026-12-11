@@ -64,7 +64,7 @@ services:
       retries: 6
       start_period: 60s
     restart: unless-stopped
-    cpus: "2.5"
+    cpus: "2.25"
     mem_limit: "2.5g"
     logging: *default-logging
 
