@@ -59,3 +59,5 @@ node_modules/
 *.tar.gz
 
 moving.txt
+
+.git-credentials
