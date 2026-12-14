@@ -5,6 +5,7 @@ public class Environment {
     public static boolean IS_PRODUCTION = false;
     public static final String LOGIN = "/au/users/login";
     public static final String GET_TOKENS = "/gm/tokens"; //
+    public static final String GET_USER_TOKEN = "/gm/tokens/current-user"; //
     public static final String USERS = "/au/users";
     public static final String GET_USERNAMES = "/pr/usernames";
     public static final String LOGOUT = "/au/users/logout";

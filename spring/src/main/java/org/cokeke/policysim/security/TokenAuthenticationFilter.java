@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import org.cokeke.policysim.common.ApiResponse;
+import org.cokeke.policysim.common.JacksonConfiguration;
 import org.cokeke.policysim.common.ServletRequestWrapper;
 import org.cokeke.policysim.common.ServletResponseWrapper;
 import org.cokeke.policysim.components.RateLimitCategories;
@@ -53,7 +54,7 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
         this.rateLimitService = rateLimitService;
         this.status = status;
         this.exceptionHandler = exceptionHandler;
-        this.mapper = new ObjectMapper();
+        this.mapper = JacksonConfiguration.objectMapper();
     }
 
     @Override
@@ -66,10 +67,22 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
         ServletResponseWrapper wrappedResponse = new ServletResponseWrapper(response);
         String wrappedPath = wrappedRequest.getServletPath();
         String method = wrappedRequest.getMethod();
+        String category = requestCategory(wrappedRequest, wrappedResponse);
+
+        if (RateLimitCategories.categories.get(category) == null) {
+            exceptionHandler.resolveException(
+                wrappedRequest, 
+                response, 
+                null,
+                new InvalidRequestException("Invalid request")
+            );
+
+            return;
+        }
 
         if (!status.isOnline()) {
             if (isOfflinePublicEndpoint(wrappedPath, method)) {
-                String category = requestCategory(wrappedRequest, wrappedResponse);
+                
 
                 if (!rateLimitService.isAllowedByIp(wrappedRequest.getRemoteAddr(), category)) {
                     int minutes = RateLimitCategories.WINDOW.toMinutesPart();
@@ -113,7 +126,6 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
 
         // If server status is online
         if (isOnlinePublicEndpoint(wrappedPath, method)) {
-            String category = requestCategory(wrappedRequest, wrappedResponse);
             if (!rateLimitService.isAllowedByIp(wrappedRequest.getRemoteAddr(), category)) {
                 exceptionHandler.resolveException(
                     wrappedRequest,
@@ -138,9 +150,11 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
             User u = retrieveUserFacingAuth(wrappedRequest, wrappedResponse, wrappedPath);
 
             // Stop so that the appropriate exception is thrown and returned appropriately
-            if (u == null) return;
+            if (u == null) {
+                wrappedResponse.copyBodyToResponse();
+                return;
+            }
 
-            String category = requestCategory(wrappedRequest, wrappedResponse);
             RateLimitState state = rateLimitService.isAllowed(
                 u.getId(),
                 category
@@ -197,13 +211,15 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        if (!authenticate(wrappedRequest, wrappedResponse)) return;
+        if (!authenticate(wrappedRequest, wrappedResponse)) {
+            wrappedResponse.copyBodyToResponse();
+            return;
+        } 
 
         User user = (User) SecurityContextHolder.getContext()
             .getAuthentication()
             .getPrincipal();
 
-        String category = requestCategory(wrappedRequest, wrappedResponse);
         RateLimitState state = rateLimitService.isAllowed(
             user.getId(),
             category
@@ -236,6 +252,17 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
         ServletResponseWrapper response
     ) throws IOException {
         String tokenString = extractToken(request);
+
+        if (tokenString == null) {
+            exceptionHandler.resolveException(
+                request, 
+                response, 
+                null,
+                new InvalidTokenException("No authentication token provided.")
+            );
+            return false;
+        }
+
         try {
             User user = tokenService.getAuthenticatedUser(tokenString);
 
@@ -280,6 +307,17 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
                 null,
                 new UnauthorizedRequestException(
                     "Insufficient authorization."
+                )
+            );
+            return false;
+        } catch (InvalidTokenException ex) {
+            SecurityContextHolder.clearContext();
+            exceptionHandler.resolveException(
+                request,
+                response,
+                null,
+                new InvalidTokenException(
+                    "Invalid authentication token."
                 )
             );
             return false;
@@ -347,7 +385,7 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
             }
         }
 
-        return ""; // This line will never be reached due to the exception handled above but Java requires a return statement here.
+        return null;
     }
 
     public String requestCategory(ServletRequestWrapper request, ServletResponseWrapper response) {
@@ -357,7 +395,7 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
             || path.startsWith("/swagger-ui/")
             || path.equals("/swagger-ui.html")
             || path.startsWith("/webjars/")
-    || path.startsWith("/h2-console/")) return "pu";
+            || path.startsWith("/h2-console/")) return "pu";
 
         if (path.startsWith("/api/au/")) {
             return "au";
@@ -373,15 +411,7 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
             return "pu";
         }
 
-        exceptionHandler.resolveException(
-            request,
-            response,
-            null,
-            new InvalidRequestException(
-                "Unknown request category for path: " + path
-            )
-        );
-        return ""; // This line will never be reached due to the exception handled above but Java requires a return statement here.
+        return "";
     }
 
     public User retrieveUserFacingAuth(ServletRequestWrapper wrappedRequest, ServletResponseWrapper response, String path) {
@@ -410,6 +440,14 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
             }
         } catch (IOException e) {
             e.printStackTrace();
+            exceptionHandler.resolveException(
+                wrappedRequest, 
+                response, 
+                null,
+                new InvalidRequestException("Invalid request")
+            );
+
+            return null;
         }
 
         return null;

@@ -5,6 +5,7 @@ import java.util.List;
 import org.cokeke.policysim.common.ApiResponse;
 import org.cokeke.policysim.common.Environment;
 import org.cokeke.policysim.models.Token;
+import org.cokeke.policysim.security.AuthContextHolder;
 import org.cokeke.policysim.security.EnvConfig;
 import org.cokeke.policysim.services.TokenService;
 import org.springframework.http.ResponseEntity;
@@ -22,30 +23,32 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 public class TokenController {
     private final TokenService tokenService;
+    private final AuthContextHolder holder;
 
-    public TokenController(TokenService tokenService) {
+    public TokenController(TokenService tokenService, AuthContextHolder holder) {
         this.tokenService = tokenService;
+        this.holder = holder;
     }
 
-    @Hidden
-    @GetMapping(Environment.GET_TOKENS)
-    public ResponseEntity<ApiResponse<List<Token>>> getAllTokens() {
-        List<Token> tokens = tokenService.getAllTokens();
+    // @Hidden
+    // @GetMapping(Environment.GET_TOKENS)
+    // public ResponseEntity<ApiResponse<List<Token>>> getAllTokens() {
+    //     List<Token> tokens = tokenService.getAllTokens();
 
-        return ResponseEntity.ok(ApiResponse.ok(tokens));
-    }
+    //     return ResponseEntity.ok(ApiResponse.ok(tokens));
+    // }
 
-    @Hidden
-    @DeleteMapping(Environment.GET_TOKENS)
-    public ResponseEntity<ApiResponse<String>> deleteAllTokens() {
-        tokenService.deleteAllTokens();
+    // @Hidden
+    // @DeleteMapping(Environment.GET_TOKENS)
+    // public ResponseEntity<ApiResponse<String>> deleteAllTokens() {
+    //     tokenService.deleteAllTokens();
 
-        return ResponseEntity.ok(ApiResponse.ok("All tokens successfully deleted."));
-    }
+    //     return ResponseEntity.ok(ApiResponse.ok("All tokens successfully deleted."));
+    // }
 
-    @GetMapping(Environment.GET_TOKENS + "/{userId}")
-    public ResponseEntity<ApiResponse<String>> getUserToken(@PathVariable Long userId) {
-        Token t = tokenService.findByUserId(userId);
+    @GetMapping(Environment.GET_USER_TOKEN)
+    public ResponseEntity<ApiResponse<String>> getUserToken() {
+        Token t = tokenService.findByUserId(holder.getCurrentUserId());
         return ResponseEntity.ok(ApiResponse.ok(t.getToken())); 
     }
 

@@ -12,6 +12,7 @@ import org.cokeke.policysim.exceptions.EmailAlreadyUsedException;
 import org.cokeke.policysim.exceptions.ExpiredRequestException;
 import org.cokeke.policysim.exceptions.InvalidCredentialsException;
 import org.cokeke.policysim.exceptions.InvalidTokenException;
+import org.cokeke.policysim.exceptions.LoginFailedException;
 import org.cokeke.policysim.exceptions.TokenExpiredException;
 import org.cokeke.policysim.exceptions.UserNotFoundException;
 import org.cokeke.policysim.models.Token;
@@ -67,7 +68,7 @@ public class TokenService {
         return repo.findByToken(token).orElseThrow(() -> new InvalidTokenException("Invalid token"));
     }
 
-    @Cacheable (value = "token_by__user", key = "#id")
+    @Cacheable (value = "token_by_user", key = "#id")
     public Token findByUserId(Long id) { 
         Token t = repo.findByUserId(id).orElse(null);
         if (t == null) throw new UserNotFoundException("User not found");
@@ -155,7 +156,7 @@ public class TokenService {
     public User getUnauthenticatedUserByEmail(ServletRequestWrapper request, ServletResponseWrapper response, String email) {
         User u = userRepo.findByEmail(email).orElse(null);
         if (u == null) {
-            resolver.resolveException(request, response, null, new UserNotFoundException("User cannot be identified, unauth user identification failed"));
+            resolver.resolveException(request, response, null, new LoginFailedException("User cannot be identified, unauth user identification failed"));
             return null;
         }
         return u;

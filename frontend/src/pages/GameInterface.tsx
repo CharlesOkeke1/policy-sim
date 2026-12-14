@@ -203,7 +203,7 @@ export const GameInterface = () => {
     async function createGame() {
         const start =  Date.now();
         const res: ApiResponse<string> = await 
-        customFetch({url: `${produrl}/api/gm/tokens/${sessionStorage.getItem("userId")}`,
+        customFetch({url: `${produrl}/api/gm/tokens/current-user`,
         method: "GET"});
         const token = res.result;
 

@@ -3,6 +3,7 @@ package org.cokeke.policysim.external;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
+import org.cokeke.policysim.common.JacksonConfiguration;
 import org.cokeke.policysim.components.RateLimitCategories;
 import org.cokeke.policysim.security.EnvConfig;
 import org.cokeke.policysim.security.RateLimitState;
@@ -33,7 +34,7 @@ public class RateLimitService implements DisposableBean {
 
         connection = redisClient.connect();
         commands = connection.sync();
-        this.mapper = new ObjectMapper();
+        this.mapper = JacksonConfiguration.objectMapper();
         this.mapper.findAndRegisterModules();
     }
 
@@ -76,13 +77,24 @@ public class RateLimitService implements DisposableBean {
                 }
             }
 
-            if (state.triesLeft() > 0 && LocalDateTime.now().isBefore(state.expiry())) {
+            LocalDateTime now = LocalDateTime.now();
+            LocalDateTime expiry = state.expiry();
+
+            if (state.triesLeft() > 0 && now.isBefore(expiry)) {
+                long remainingSeconds = Math.max(1, Duration.between(now, expiry).toSeconds());
+
+                RateLimitState updatedState = new RateLimitState(
+                    state.triesLeft() - 1,
+                    expiry
+                );
+
                 commands.setex(
                     key,
-                    Duration.between(LocalDateTime.now(), state.expiry()).toSeconds(),
-                    String.valueOf(mapper.writeValueAsString(new RateLimitState(state.triesLeft() - 1, state.expiry())))
+                    remainingSeconds,
+                    mapper.writeValueAsString(updatedState)
                 );
-                return new RateLimitState(state.triesLeft() - 1, state.expiry());
+
+                return updatedState;
             }
         } catch (JsonProcessingException e) {
             e.printStackTrace();
@@ -115,11 +127,19 @@ public class RateLimitService implements DisposableBean {
             }
 
             if (state.triesLeft() > 0 && LocalDateTime.now().isBefore(state.expiry())) {
+                long remainingSeconds = Math.max(
+                    1,
+                    Duration.between(LocalDateTime.now(), state.expiry()).toSeconds()
+                );
+
                 commands.setex(
                     key,
-                    Duration.between(LocalDateTime.now(), state.expiry()).toSeconds(),
-                    String.valueOf(mapper.writeValueAsString(new RateLimitState(state.triesLeft() - 1, state.expiry())))
+                    remainingSeconds,
+                    mapper.writeValueAsString(
+                        new RateLimitState(state.triesLeft() - 1, state.expiry())
+                    )
                 );
+
                 return true;
             }
         } catch (JsonProcessingException e) {

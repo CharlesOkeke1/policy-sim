@@ -83,7 +83,7 @@ public class UserService {
             user.setUserRole(Role.SUPER_USER);
         }
 
-        SendEmail.signUp(email, name);
+        //SendEmail.signUp(email, name);
         return repo.save(user);
     }
 
