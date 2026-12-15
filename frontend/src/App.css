@@ -21,7 +21,12 @@ button,
 input,
 textarea,
 select {
-    font-family: inherit;
+  font-family: inherit;
+}
+
+button:active {
+  transform: scale(0.97);
+  opacity: 80%;
 }
 
 /* ==========================================================================

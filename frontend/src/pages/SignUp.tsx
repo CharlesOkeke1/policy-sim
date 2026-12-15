@@ -6,6 +6,7 @@ import { ButtonLoader } from '../shared/ButtonLoader';
 import { customFetch, produrl } from '../utils/FetchWrapper';
 import { flushInput, validateEmail } from '../utils/Formatting';
 import type { ApiResponse } from '../dtos/Models';
+import Input from '../shared/Input';
 
 interface SignUpRequest {
     username: string;
@@ -168,14 +169,9 @@ const SignUp = () => {
                             </div>
                         </div>
                         
-                        <div className='input_block'>
-                            <p className='input_label'>Password</p>
-                            <input 
-                            value={password} 
-                            type='password' 
-                            onChange={(e) => setPassword(e.target.value)}/>
-                            <p className='supporting_text'>Use 8+ characters with a mix of letters and numbers.</p>
-                        </div>
+                        <Input label='Password' type='password' inputType='password'
+                        value={password} placeholder='' supportingText='Use 8+ characters with a mix of letters and numbers.'
+                        setValue={setPassword}/>
                         <div className='input_block'>
                             <p className='input_label'>Confirm Password</p>
                             <input 

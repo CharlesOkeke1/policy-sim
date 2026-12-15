@@ -7,6 +7,7 @@ import { ButtonLoader } from '../shared/ButtonLoader';
 import getDeviceInfo from '../utils/GetDeviceInfo';
 import { useAuth } from '../services/AuthProvider';
 import { fetchUserIp } from '../services/ApiService';
+import Input from '../shared/Input';
 
 interface LoginRequest {
     email: string;
@@ -102,21 +103,14 @@ const Login = () => {
                         <div>
                             <p className='right_header'>Login to your account</p>
                         </div>
-                        <div className='input_block'>
-                            <p className='input_label'>Email</p>
-                            <input 
-                            value={email} 
-                            type='text' 
-                            placeholder='JohnDoe@gmail.com'
-                            onChange={(e) => setEmail(e.target.value)}/>
-                        </div>
-                        <div className='input_block'>
-                            <p className='input_label'>Password</p>
-                            <input 
-                            value={password} 
-                            type='password' 
-                            onChange={(e) => setPassword(e.target.value)}/>
-                        </div>
+
+                        <Input label='Email' type='text' inputType='text'
+                        value={email} placeholder='JohnDoe@gmail.com'
+                        setValue={setEmail}/>
+
+                        <Input label='Password' type='password' inputType='password'
+                        value={password} placeholder=''
+                        setValue={setPassword}/>
                         <div className='basicRow'>
                             <p className='right_sub_header'>Don't have an account? <a className='text_link' onClick={() => router("/sign-up")}>Sign Up</a></p>
                         </div>

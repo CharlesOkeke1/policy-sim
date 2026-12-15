@@ -13,4 +13,4 @@ public record SessionDTO(Long id, Long userId, Long gameId,
                     ", engineToken='" + engineToken + '\'' +
                     '}';
         }
-    }
+}

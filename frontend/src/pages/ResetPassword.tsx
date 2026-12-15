@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router';
 import { ButtonLoader } from '../shared/ButtonLoader';
 import type { ApiResponse } from '../dtos/Models';
 import { changePassword } from '../services/ApiService';
+import Input from '../shared/Input';
 
 const ResetPassword = () => {
     const [password, setPassword] = useState("");
@@ -106,14 +107,10 @@ const ResetPassword = () => {
                         <div>
                             <p className='right_header'>Choose a new password</p>
                         </div>
-                        <div className='input_block'>
-                            <p className='input_label'>Password</p>
-                            <input 
-                            value={password} 
-                            type='password' 
-                            onChange={(e) => setPassword(e.target.value)}/>
-                            <p className='supporting_text'>Use 8+ characters with a mix of letters and numbers.</p>
-                        </div>
+
+                        <Input label='Password' type='password' inputType='password'
+                        value={password} placeholder='' supportingText='Use 8+ characters with a mix of letters and numbers.'
+                        setValue={setPassword}/>
                         <div className='input_block'>
                             <p className='input_label'>Confirm Password</p>
                             <input 

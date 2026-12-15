@@ -2,25 +2,31 @@
 
 
 // import org.junit.jupiter.api.Test;
-// import org.springframework.beans.factory.annotation.Autowired;
-// import org.springframework.security.crypto.password.PasswordEncoder;
+
 
 // import static org.junit.jupiter.api.Assertions.assertEquals;
 // import static org.junit.jupiter.api.Assertions.assertThrows;
 
+
 // import org.cokeke.policysim.repos.*;
 // import org.cokeke.policysim.services.*;
 // import org.cokeke.policysim.components.ServerStatus;
+// import org.cokeke.policysim.exceptions.ProcessFailureException;
 // import org.cokeke.policysim.exceptions.UserAlreadyExistsException;
 // import org.cokeke.policysim.models.*;
-// import org.junit.jupiter.api.Test;
 // import org.junit.jupiter.api.extension.ExtendWith;
+// import org.junit.jupiter.api.extension.RegisterExtension;
 // import org.mockito.InjectMocks;
 // import org.mockito.Mock;
 // import org.mockito.junit.jupiter.MockitoExtension;
+// import org.slf4j.LoggerFactory;
+// import org.slf4j.Logger;
 
 // @ExtendWith(MockitoExtension.class)
 // public class UnitApplicationTests {
+
+//     private static final Logger log = LoggerFactory.getLogger(UnitApplicationTests.class);
+
 //     @Mock 
 //     private AppSessionRepository appSessionRepo;
 
@@ -70,7 +76,7 @@
 //     public void create_user_with_taken_username() {
 //         UserAlreadyExistsException exception = assertThrows(
 //             UserAlreadyExistsException.class,
-//             () -> userService.createUser("Super_User", "me@charlesokeke.com", "wtv")
+//             () -> userService.createUser("Super_User", "louisdaking2@gmail.com", "wkjhufygtckvh2049@@@w2!&$smzjtv")
 //         );
 
 //         assertEquals("User with this username already exists", exception.getMessage());
@@ -78,11 +84,15 @@
 
 //     @Test
 //     public void user_can_login_with_username() {
-//         UserAlreadyExistsException exception = assertThrows(
-//             UserAlreadyExistsException.class,
+//         ProcessFailureException exception = assertThrows(
+//             ProcessFailureException.class,
 //             () -> userService.loginUser("Super_User", "fake_Password", "BLAH", "BLAH")
 //         );
 
-//         assertEquals("User to retrieve user with given username", exception.getMessage());
+//         if (exception.getClass() == ProcessFailureException.class) {
+//             log.info("Test failed, user was unable to login with their username");
+//         }
+
+//         assertEquals(ProcessFailureException.class, exception.getClass());
 //     }
 // } 

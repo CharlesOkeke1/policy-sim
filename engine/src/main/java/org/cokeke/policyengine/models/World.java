@@ -10,12 +10,12 @@ import java.util.Objects;
  * baseline holds the seeded levers that a lost election reverts towards.
  */
 public record World(
-        int month,
-        int seed,
-        Map<StateId, StateEconomy> states,
-        FederalEconomy federal,
-        //Map<StateId, EventRisk> eventRisk,
-        Map<StateId, StateEconomy> baseline) {
+    int month,
+    int seed,
+    Map<StateId, StateEconomy> states,
+    FederalEconomy federal,
+    //Map<StateId, EventRisk> eventRisk,
+    Map<StateId, StateEconomy> baseline) {
 
     public World {
         if (month < 0) throw new IllegalArgumentException("month < 0");

@@ -435,7 +435,7 @@ public class TokenAuthenticationFilter extends OncePerRequestFilter {
             }
 
             if (path.startsWith("/api/pw/users/reset-password")) {
-                String token = path.split("/")[6];
+                String token = wrappedRequest.getParameter("token");
                 return tokenService.getUserByEmailHash(wrappedRequest, response, token);
             }
         } catch (IOException e) {

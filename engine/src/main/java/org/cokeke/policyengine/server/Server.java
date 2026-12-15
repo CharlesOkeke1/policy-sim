@@ -33,10 +33,10 @@ public class Server extends WebSocketServer {
     private static final Logger logger = LoggerFactory.getLogger(Server.class);
 
     public Server(GameContractService svc) {
-        super(new InetSocketAddress(8081), 24);
+        super(new InetSocketAddress(8081), 28);
         setWebSocketFactory(new SafeCloseFactory());
+        setConnectionLostTimeout(120);  
         this.contractService = svc;
-        this.setConnectionLostTimeout(120);
     }
 
     @Override
@@ -141,6 +141,9 @@ public class Server extends WebSocketServer {
         );
 
         RedisDB.init();
-        new Server(contractService).start();  
+
+        Server server = new Server(contractService);
+        server.setMaxPendingConnections(4096);
+        server.start();  
     }
 }

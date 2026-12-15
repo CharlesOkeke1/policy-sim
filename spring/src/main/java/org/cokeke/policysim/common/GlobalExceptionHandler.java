@@ -92,8 +92,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidTokenException.class)
     public ResponseEntity<ApiResponse<String>> handleInvalidToken(InvalidTokenException ex) {
         return ResponseEntity
-            .status(HttpStatus.valueOf(404))
-            .body(ApiResponse.error(404, ex.getMessage(), ErrorCode.RESOURCE_NOT_FOUND));
+            .status(HttpStatus.valueOf(401))
+            .body(ApiResponse.error(401, ex.getMessage(), ErrorCode.RESOURCE_NOT_FOUND));
     }
 
     @ExceptionHandler(InvalidContractException.class)
@@ -135,8 +135,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ProcessFailureException.class)
     public ResponseEntity<ApiResponse<String>> handleFailedProcess(ProcessFailureException ex) {
         return ResponseEntity
-            .status(HttpStatus.valueOf(400))
-            .body(ApiResponse.error(400, ex.getMessage(), ErrorCode.PROCESS_FAILURE));
+            .status(HttpStatus.valueOf(ex.code))
+            .body(ApiResponse.error(ex.code, ex.getMessage(), ErrorCode.PROCESS_FAILURE));
     }
 
     @ExceptionHandler(ExpiredRequestException.class)

@@ -3,10 +3,8 @@ package org.cokeke.policysim.services;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import org.cokeke.policysim.dtos.MiniStats;
 import org.cokeke.policysim.dtos.Policy;
@@ -28,10 +26,7 @@ import org.cokeke.policysim.responses.PaginatedGamesResponse;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-
-import io.swagger.v3.oas.models.responses.ApiResponse;
 
 /**
  * All user statistics will eventually be dated except where specified.
@@ -225,7 +220,6 @@ public class GameService {
             Long gameId = r.getGame().getId();
             gamesMap.merge(gameId, 1, Integer::sum);
         }
-
 
         for (Game g : games) {
             // Tally up scores

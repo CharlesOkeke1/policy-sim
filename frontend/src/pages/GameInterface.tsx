@@ -28,6 +28,7 @@ import type { ApiResponse } from '../dtos/Models';
 import { resumeGameInProgress } from '../services/ApiService';
 import { useAuth } from '../services/AuthProvider';
 import { useQueryClient } from '@tanstack/react-query';
+import { ButtonLoader } from '../shared/ButtonLoader';
 
 
 /**
@@ -82,6 +83,7 @@ export const GameInterface = () => {
     const [pauseDisplayTime, setPauseDisplayTime] = useState("");
     const queryClient = useQueryClient();
     const [gameFinished, setGameFinished] = useState(false);
+    const [advanced, setAdvanced] = useState(false);
     
     useEffect(() => {
         getPolicies();
@@ -95,7 +97,7 @@ export const GameInterface = () => {
 
     useEffect(() => {
         window.addEventListener('beforeunload', (event) => {
-            event.preventDefault();
+            if (window.location.pathname.startsWith("/game")) event.preventDefault();
         });
 
     }, []);
@@ -160,7 +162,7 @@ export const GameInterface = () => {
             console.log(`ADVANCE_ROUND took: [${displayElapsedTime(start)} ms]`);
         } else if (currentMonth >= totalRounds) {
             setGameFinished(true);
-            const finishPayload = { gameId: gameData.game.id, stateId: activeState.state.id }
+            const finishPayload = { gameId: activeState.game?.id, stateId: activeState.state.id }
             res = await postToServer("FINISH_GAME", finishPayload);
             
             if (res.success) {
@@ -374,7 +376,7 @@ export const GameInterface = () => {
                                     {activeState?.state.name}
                                 </p>
                                 <p className='chosen_state_diff'>
-                                    Game #{gameData?.game ? gameData?.game?.id : activeState?.isInit ? activeState?.game?.id : "N/A"} · {activeState?.difficulty} · Seed {activeState?.seed}
+                                    Game #{gameData?.game ? gameData?.game?.id : !activeState?.isInit ? activeState?.game?.id : "N/A"} · {activeState?.difficulty} · Seed {activeState?.seed}
                                 </p>
                             </div>
                         </div>
@@ -470,8 +472,15 @@ export const GameInterface = () => {
                                     </div>
                                 </div>                                
                                 <button className='next_round' onClick={() => playRound()} disabled={currentPolicy === null || currentPolicy === undefined || gameFinished}>
-                                    { currentMonth >= totalRounds ?
-                                        <p>Finish Game</p> : <p>Advance to Month {(userRoundData?.currentMonth ?? 0) + 1}</p>
+                                    
+
+                                    {
+                                        !gameFinished ?
+                                            ( currentMonth >= totalRounds ?
+                                                <p>Finish Game</p> : <p>Advance to Month {(userRoundData?.currentMonth ?? 0) + 1}</p>
+                                            )
+                                        :
+                                            <ButtonLoader/>
                                     }
                                 </button>
                             </div>
@@ -669,7 +678,7 @@ export const GameInterface = () => {
                         <div className='modal'>
                             <div className='pause_header'>
                                 <div>
-                                    <p className='modal_sub_header'>GAME #{activeState?.game.id} · PAUSED</p>
+                                    <p className='modal_sub_header'>GAME #{activeState?.game.id} · RESUME</p>
                                     <p className='modal_header'>Resume game</p>
                                 </div>
                             </div>
@@ -693,9 +702,9 @@ export const GameInterface = () => {
                                     <div className='game_pause_values'>
                                         <div className='game_pause_rank'>
                                             <p>Rank</p>
-                                            <p style={{fontWeight: 'var(--weight-medium)', fontSize: 'var(--text-body)'}}>#{userRoundData?.roundRank || 0}</p>
+                                            <p style={{fontWeight: 'var(--weight-medium)', fontSize: 'var(--text-body)'}}># {activeState?.game.rank ?? 0}</p>
                                             <p>/</p>
-                                            <p>{activeState?.stateList?.length || 0}</p>
+                                            <p>{activeState?.noOfStates ?? 0}</p>
                                         </div>
                                         <div className='game_pause_rank'>
                                             <p>Score</p>
@@ -711,7 +720,7 @@ export const GameInterface = () => {
                                     <div className='month_row'>
                                         <div style={{display: 'flex', gap: '3px'}}>
                                             <p>Month</p>
-                                            {/* <p>{activeState.game?.rounds?.at(-1).currentMonth ?? 0}</p> */}
+                                            <p>{activeState.game?.rounds?.at(-1).currentMonth ?? 0}</p>
                                             <p>/{activeState?.game.noOfRounds ?? 0}</p>
                                         </div>
                                         {/* <p>{activeState?.game.noOfRounds - (activeState.game?.rounds?.at(-1).currentMonth ?? 0)} months left</p> */}
@@ -725,7 +734,7 @@ export const GameInterface = () => {
                             <button className='PauseBtnContainer' onClick={() => resumeGameInProg()}>
                                 <p>Resume Game</p>
                             </button> 
-                            <div className='leave_warning'><p>Leaving now will override your saved game data</p></div>  
+                            <div className='leave_warning'><p>Leaving now will not affect your saved game data</p></div>  
                         </div>
                     </div>
                 </>

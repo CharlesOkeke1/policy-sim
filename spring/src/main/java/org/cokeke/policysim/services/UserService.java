@@ -189,7 +189,7 @@ public class UserService {
         User user = repo.findByEmail(email.toLowerCase()).orElse(null);
         if (user == null) {
             //Username is case sensitive
-            user = repo.findByUsername(email).orElseThrow(() -> new ProcessFailureException("User to retrieve user with given username"));
+            user = repo.findByUsername(email).orElseThrow(() -> new ProcessFailureException("Unable to retrieve user with given username", 401));
         }
 
         if (user == null || !encoder.matches(password, user.getHash())) {
