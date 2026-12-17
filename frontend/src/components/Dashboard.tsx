@@ -50,7 +50,7 @@ export const Dashboard = ({setActiveStep, setNavBarMinimized, windowWidth}: Chil
     const winLossRatioQuery = useWinToLossRatioOverTime(parseInt(days));
     const isMobile = windowWidth && windowWidth >= 768;
     const router = useNavigate();
-
+    
     const userStats: any = statsQuery.data ?? undefined;
     const userGames: any = userDataQuery.data ?? undefined;
     const dataArr: number[] = winLossRatioQuery.data ?? [];

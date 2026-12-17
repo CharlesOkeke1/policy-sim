@@ -91,3 +91,10 @@ export interface MiniStatsResponse {
     avgRoundScore: number;
     avgOutput: number;
 }
+
+export interface ProfileStats {
+    stateId: string;
+    cityGames: number;
+    bestRank: number;
+    bestScore: number;
+}

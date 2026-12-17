@@ -122,7 +122,7 @@ const Home = () => {
   }
 
   async function requestPassChange() {
-    const res: string = await requestPasswordChange();
+    await requestPasswordChange();
   }
 
   function pushActiveStep(step: number) {
@@ -152,9 +152,9 @@ const Home = () => {
           <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(1); router("/home/my-games")}} step={1} current_step={activeStep} iconPath={FaGamepad} main_text='My Games' />
           <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(2); router("/home/new-game")}} step={2} current_step={activeStep} iconPath={FaPlus} main_text='Play New Game' 
           fill='var(--text-primary)' stroke={10}/>
-          <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(3); router("/home/settings")}} step={3} current_step={activeStep} iconPath={PiTrophy} main_text='Global Rankings' 
+          <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(3); router("/home/global-rankings")}} step={3} current_step={activeStep} iconPath={PiTrophy} main_text='Global Rankings' 
           fill='var(--text-primary)' stroke={1}/>
-          <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(4); router("/home/global-rankings")}} step={4} current_step={activeStep} iconPath={FaGear} main_text='Settings' />
+          <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(4); router("/home/profile")}} step={4} current_step={activeStep} iconPath={FaUser} main_text='Profile' />
         </div>
         
         <div style={{justifyContent: minJustify}} className='minimizeBtnContainer'>
@@ -203,9 +203,9 @@ const Home = () => {
             <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(1); router("/home/my-games")}} step={1} current_step={activeStep} iconPath={FaGamepad} main_text='My Games' />
             <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(2); router("/home/new-game")}} step={2} current_step={activeStep} iconPath={FaPlus} main_text='Play New Game' 
             fill='var(--text-primary)' stroke={10}/>
-            <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(3); router("/home/settings")}} step={3} current_step={activeStep} iconPath={PiTrophy} main_text='Global Rankings' 
+            <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(3); router("/home/global-rankings")}} step={3} current_step={activeStep} iconPath={PiTrophy} main_text='Global Rankings' 
             fill='var(--text-primary)' stroke={1}/>
-            <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(4); router("/home/global-rankings")}} step={4} current_step={activeStep} iconPath={FaGear} main_text='Settings' />
+            <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(4); router("/home/profile")}} step={4} current_step={activeStep} iconPath={FaUser} main_text='Profile' />
           </div>
           : ""
         }
@@ -239,7 +239,7 @@ const Home = () => {
               </div>
             </div>
             <div className='userdrop_column'>
-              <div className='userdrop_profile'>
+              <div className='userdrop_profile' onClick={() => router("/home/profile")}>
                 <div style={{marginTop: '5px'}}>
                   <CustomIcon icon={FaUser} strokeWidth={40} fill='none' variant="circular" size={"var(--text-logo-mark)"}/>
                 </div>

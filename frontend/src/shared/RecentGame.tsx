@@ -29,7 +29,6 @@ export const RecentGame = ({content, name, currentMonth, totalRounds,
         case "Information":
             type = "INFORMATION";
             break;
-
     }
 
     return (

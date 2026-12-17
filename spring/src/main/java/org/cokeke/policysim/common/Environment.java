@@ -18,6 +18,7 @@ public class Environment {
     public static final String EMAIL_SUPPORT = "/pu/users/support";
     public static final String SERVER_STATUS = "/pu/server/status";
     public static final int AUTH_RESET_TIMEOUT_ms = 900000;
+    public static final String PROFILE_STATS = "/pr/users/profile-stats";
 
 
     // GameController.java

@@ -5,7 +5,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import type { Difficulty } from "../components/NewGame";
-import type { ApiResponse, Stat, StatePreview, Policy, LoginRequest, User, ThemeResponse, MyGeoLocation, MiniStatsResponse } from "../dtos/Models";
+import type { ApiResponse, Stat, StatePreview, Policy, LoginRequest, User, ThemeResponse, MyGeoLocation, MiniStatsResponse, ProfileStats } from "../dtos/Models";
 import { customFetch, produrl } from "../utils/FetchWrapper";
 import { useAuth } from "./AuthProvider";
 import getDeviceInfo from "../utils/GetDeviceInfo";
@@ -29,6 +29,12 @@ export const getUserStats = async (): Promise<Stat> => {
 export const getStates = async (): Promise<StatePreview[]> => {
     const api = `${produrl}/api/gm/games/states`;
     const res: ApiResponse<StatePreview[]> = await customFetch({method: "GET", url: api});
+    return res.result;
+}
+
+export const getProfileStats = async (): Promise<ProfileStats[]> => {
+    const api = `${produrl}/api/pr/users/profile-stats`;
+    const res: ApiResponse<ProfileStats[]> = await customFetch({method: "GET", url: api});
     return res.result;
 }
 

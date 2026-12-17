@@ -1,7 +1,7 @@
 // hooks/useGameData.ts
 
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getDifficulty, getMiniStats, getPaginatedGames, getPolicies, getStates, getUserData, getUserStats, getWinToLossRatioOverTime } from "./ApiService";
+import { getDifficulty, getMiniStats, getPaginatedGames, getPolicies, getProfileStats, getStates, getUserData, getUserStats, getWinToLossRatioOverTime } from "./ApiService";
 
 export const useGameData = () => {
     return useQueries({
@@ -45,7 +45,15 @@ export const useGameData = () => {
                 refetchOnMount: true,
                 refetchOnWindowFocus: false,
                 refetchOnReconnect: false
-            }     
+            }, 
+            {
+                queryKey: ["profile_stats"],
+                queryFn: getProfileStats,
+                staleTime: Infinity,
+                refetchOnMount: false,
+                refetchOnWindowFocus: false,
+                refetchOnReconnect: false
+            }   
         ]
     });
 };

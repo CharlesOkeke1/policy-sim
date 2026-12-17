@@ -1,0 +1,357 @@
+/* Profile page. Every colour, size and radius comes from app.css, so dark mode works as is. */
+
+.profile {
+    padding: 32px clamp(16px, 4vw, 80px) 80px;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-page);
+    gap: var(--gap-xl);
+    box-sizing: border-box;
+    height: 100vh;
+    padding-bottom: 160px;
+    overflow: scroll;
+}
+
+/* Shared card surface */
+.profile-card {
+    box-sizing: border-box;
+    background: var(--bg-surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xxl);
+}
+
+/* ---------- Identity ---------- */
+.profile-identity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--padding-xl);
+    padding: 28px;
+}
+
+.profile-identity__avatar {
+  flex: none;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--logo-mark-bg);
+  color: var(--logo-mark-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  font-weight: var(--weight-semibold);
+}
+
+.profile-identity__body {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.profile-identity__name {
+  font-size: var(--text-h1);
+  font-weight: var(--weight-semibold);
+}
+
+.profile-identity__meta {
+  margin-top: 4px;
+  font-size: var(--text-body);
+  color: var(--text-muted);
+}
+
+.profile-identity__pills {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-sm);
+  margin-top: 14px;
+}
+
+/* ---------- Pills ---------- */
+.pill {
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid;
+}
+
+/* Border = status colour at ~27% alpha, the same as the "44" hex suffix in the mockups */
+.pill--good {
+  color: var(--status-good);
+  background: var(--status-good-bg);
+  border-color: color-mix(in srgb, var(--status-good) 27%, transparent);
+}
+
+.pill--neutral {
+  color: var(--text-secondary);
+  background: var(--bg-inset);
+  border-color: var(--line);
+}
+
+/* ---------- Buttons ---------- */
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  height: var(--control-height);
+  padding: 0 var(--padding-md);
+  box-sizing: border-box;
+  border: 1px solid var(--btn-secondary-border);
+  border-radius: var(--radius-lg);
+  color: var(--btn-secondary-text);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+.btn-secondary:hover {
+  background: var(--bg-page);
+}
+
+/* ---------- Stats ---------- */
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--gap-lg);
+}
+
+.profile-stat {
+  padding: var(--padding-lg) 22px;
+}
+
+.profile-stat__label {
+  font-size: var(--text-small);
+  color: var(--text-muted);
+}
+
+.profile-stat__value {
+  margin-top: var(--gap-sm);
+  font-family: var(--font-mono);
+  font-size: var(--text-stat-lg);
+}
+
+.profile-stat__of {
+  font-size: var(--text-h2);
+  color: var(--text-muted);
+}
+
+.profile-stat__hint {
+  margin-top: var(--gap-xs);
+  font-size: var(--text-caption);
+  color: var(--text-muted);
+}
+
+/* ---------- Two columns: cities + account ---------- */
+.profile-columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--gap-xl);
+}
+
+.profile-panel {
+  min-width: 0;
+  padding: var(--padding-lg) 22px;
+}
+
+.profile-cities {
+  flex: 2 1 520px;
+}
+
+.profile-account {
+  flex: 1 1 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.profile-panel__title {
+  font-size: var(--text-h2);
+  font-weight: var(--weight-semibold);
+}
+
+.profile-panel__desc {
+  margin: 4px 0 14px;
+  font-size: var(--text-small);
+  color: var(--text-muted);
+}
+
+/* ---------- Cities table ---------- */
+.profile-table-wrap {
+  overflow-x: auto;   /* scrolls inside the card on a phone instead of widening the page */
+}
+
+.profile-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-ui);
+}
+
+.profile-table thead tr {
+  border-bottom: 1px solid var(--line);
+}
+
+.profile-table thead th {
+  padding: 10px var(--padding-sm);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted);
+  text-align: left;
+}
+
+.profile-table tbody tr {
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.profile-table tbody th,
+.profile-table td {
+  padding: var(--padding-sm);
+}
+
+.profile-table tbody th {
+  text-align: left;
+  font-weight: var(--weight-medium);
+}
+
+/* First and last columns sit flush with the card edge */
+.profile-table th:first-child { padding-left: 0; }
+.profile-table th:last-child,
+.profile-table td:last-child { padding-right: 0; }
+
+.profile-table .num {
+  text-align: right;
+}
+
+/* Numbers are mono; the column headers above them stay sans like every other label */
+.profile-table td.num {
+  font-family: var(--font-mono);
+}
+
+/* ---------- Account ---------- */
+.profile-account .profile-panel__title {
+  margin-bottom: 10px;
+}
+
+.profile-account__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gap-md);
+  padding: var(--padding-sm) 0;
+  border-bottom: 1px solid var(--line-subtle);
+  font-size: var(--text-ui);
+}
+
+.profile-account__row dt {
+  color: var(--text-muted);
+}
+
+.profile-account__row dd {
+    min-width: 0;
+    overflow-wrap: anywhere;   /* long emails wrap instead of overflowing */
+    text-align: right;
+}
+
+.profile-account__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--control-height);
+    border-bottom: 1px solid var(--line-subtle);
+    font-size: var(--text-ui);
+    color: var(--link);
+    text-decoration: none;
+}
+
+.profile-account__link:hover {
+    color: var(--link-hover);
+}
+
+.profile-account__link:active {
+    transform: scale(0.97);
+    opacity: 80%;
+}
+
+.profile-account__danger {
+  display: flex;
+  align-items: center;
+  height: var(--control-height);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-medium);
+  color: var(--status-bad);
+  text-align: left;
+  cursor: pointer;
+}
+
+.delete_btn { 
+    height: 45px;
+    background: var(--bg-surface);
+    border: 1px solid var(--status-delete);
+    width: 100%;
+    border-radius: var(--radius-lg);
+    color: var(--status-delete);
+    font-size: var(--text-body);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    justify-content: center;
+    align-items: center;
+    display: flex;
+}
+
+.delete_btn:disabled {
+    background: var(--bg-page);
+    cursor: not-allowed;
+}
+
+.delete_btn:not(:disabled):hover {
+    background-color: var(--status-delete);
+    color: var(--btn-primary-text);
+}
+
+.close_icon {
+    height: 30px;
+    width: 100%;
+}
+
+.close_container {
+    height: 32px;
+    width: 32px;
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    background-color: var(--bg-surface);
+    border-radius: var(--radius-sm);
+}
+
+.delete_header {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.close_container:active,
+.close_container:hover {
+    background-color: var(--bg-page);
+}
+/* ---------- Phone ---------- */
+@media (max-width: 640px) {
+  .profile {
+    padding: var(--padding-xl) var(--padding-md) 40px;
+    padding-bottom: 200px;
+    
+  }
+
+  .profile-identity {
+    padding: var(--padding-lg);
+  }
+
+  .profile-cities,
+  .profile-account {
+    flex-basis: 100%;
+  }
+}
+

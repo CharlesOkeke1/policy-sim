@@ -13,20 +13,28 @@ interface InputProps {
     setValue: (val: string) => void;
     label: string;
     supportingText?: string;
+    gap?: number;
+    isAuth?: boolean;
+    borderColor?: string;
 }
 
 const Input = (props: InputProps) => {
     const [localType, setLocalType] = useState(props.type);
+    const gap = props.gap ? props.gap + "px" : "";
+    const nonAuthStyle = {
+        border: !props.isAuth ? `1px solid ${props.borderColor}` : "",
+        background: !props.isAuth ? "var(--bg-page)" : ""
+    }
 
     function show() {
         if (localType === 'password') setLocalType('text');
         else setLocalType('password');
     }
     return (
-        <div className="input_block">
+        <div className="input_block" style={{rowGap: gap}}>
             <p className="input_label">{props.label}</p>
 
-            <div className="input_ent">
+            <div className="input_ent" style={{border: nonAuthStyle.border, background: nonAuthStyle.background, borderRadius: "var(--radius-lg)"}}>
                 <input
                     className="input_icon_field"
                     value={props.value}

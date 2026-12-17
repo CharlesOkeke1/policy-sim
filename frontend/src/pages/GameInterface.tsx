@@ -200,6 +200,7 @@ export const GameInterface = () => {
         await queryClient.invalidateQueries({ queryKey: ['win_to_loss_ratio_'] });
         await queryClient.invalidateQueries({ queryKey: ['mini_stats_'] });
         await queryClient.invalidateQueries({ queryKey: ["user", user?.id, "_games"] });
+        await queryClient.invalidateQueries({ queryKey: ["profile_stats"] });
     }
 
     async function createGame() {

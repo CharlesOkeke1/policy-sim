@@ -8,6 +8,7 @@ import java.util.Map;
 
 import org.cokeke.policysim.dtos.MiniStats;
 import org.cokeke.policysim.dtos.Policy;
+import org.cokeke.policysim.dtos.ProfileStats;
 import org.cokeke.policysim.dtos.ResumeGameSvcRes;
 import org.cokeke.policysim.dtos.StatePreview;
 import org.cokeke.policysim.exceptions.GameNotFoundException;
@@ -260,6 +261,36 @@ public class GameService {
         }
         Session session = sessionRepo.findById(game.getSessionId()).orElseThrow(() -> new GameSessionNotFoundException("No active session found for this game"));
         return new ResumeGameSvcRes(gameId, game.getSeed(), game.getDifficulty(), game.getTotalRounds(), game.getUser().getId(), session.getEngineToken());
+    }
+
+    public List<ProfileStats> getUserProfileStats(Long userId) {
+        User u = userService.getUserById(userId);
+        List<ProfileStats> stats = repo.getProfileStats(userId).orElse(new ArrayList<>());
+
+        if (stats.isEmpty()) {
+            for (String id : STATES_MAP.values()) {
+                stats.add(new ProfileStats(id, 0L, 0.0, 0.0));            
+            }
+
+            return stats;
+        }
+
+        List<String> ids = stats.stream().map(entry -> entry.stateId()).toList();
+        for (String id : STATES_MAP.keySet()) {
+            if (!ids.contains(id)) {
+                stats.add(new ProfileStats(id, 0L, 0.0, 0.0));
+            }
+        }
+        
+        stats = stats.stream()
+        .map(entry -> new ProfileStats(
+            STATES_MAP.get(entry.stateId()),
+            entry.cityGames(),
+            entry.bestRank(),
+            entry.bestScore()
+        ))
+        .toList();
+        return stats;
     }
 
     @Cacheable(value = "userPaginatedGames", key = "#userId + '-' + #start + '-' + #stop")

@@ -17,10 +17,10 @@ import Maintenance from "./pages/Maintenace";
 import { Dashboard } from "./components/Dashboard";
 import { NewGame } from "./components/NewGame";
 import { MyGames } from "./components/MyGames";
-import { Settings } from "./components/Settings";
 import { HomeComponentRoute } from "./layouts/HomeComponent";
 import { GlobalRankings } from "./components/GlobalRankings";
 import ResetPassword from "./pages/ResetPassword";
+import Profile from "./components/Profile";
 
 export default function AppRoutes() {
   const { loading } = useAuth();
@@ -62,8 +62,8 @@ export default function AppRoutes() {
             element={<HomeComponentRoute component={NewGame} />}
           />
           <Route
-            path="settings"
-            element={<HomeComponentRoute component={Settings} />}
+            path="profile"
+            element={<HomeComponentRoute component={Profile} />}
           />
           <Route
             path="global-rankings"

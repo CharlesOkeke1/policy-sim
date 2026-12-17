@@ -9,6 +9,7 @@ import org.cokeke.policysim.common.Environment;
 import org.cokeke.policysim.dtos.Difficulty;
 import org.cokeke.policysim.dtos.MiniStats;
 import org.cokeke.policysim.dtos.Policy;
+import org.cokeke.policysim.dtos.ProfileStats;
 import org.cokeke.policysim.dtos.ResumeGameSvcRes;
 import org.cokeke.policysim.dtos.StatePreview;
 import org.cokeke.policysim.models.Game;
@@ -198,6 +199,13 @@ public class GameController {
     @GetMapping(Environment.MINI_STATS)
     public ResponseEntity<ApiResponse<MiniStats>> miniStats(@RequestParam int daysAgo) {
         MiniStats result = gameService.getUserDashboardStats(holder.getCurrentUserId(), daysAgo);
+        return ResponseEntity.ok(ApiResponse.ok(result));
+    }
+
+    
+    @GetMapping(Environment.PROFILE_STATS)
+    public ResponseEntity<ApiResponse<List<ProfileStats>>> getProfileStats() {
+        List<ProfileStats> result = gameService.getUserProfileStats(holder.getCurrentUserId());
         return ResponseEntity.ok(ApiResponse.ok(result));
     }
 }
