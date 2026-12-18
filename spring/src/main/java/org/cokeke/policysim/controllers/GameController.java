@@ -7,8 +7,10 @@ import java.util.List;
 import org.cokeke.policysim.common.ApiResponse;
 import org.cokeke.policysim.common.Environment;
 import org.cokeke.policysim.dtos.Difficulty;
+import org.cokeke.policysim.dtos.GameReportDTO;
 import org.cokeke.policysim.dtos.MiniStats;
 import org.cokeke.policysim.dtos.Policy;
+import org.cokeke.policysim.dtos.ProfileInfo;
 import org.cokeke.policysim.dtos.ProfileStats;
 import org.cokeke.policysim.dtos.ResumeGameSvcRes;
 import org.cokeke.policysim.dtos.StatePreview;
@@ -204,8 +206,14 @@ public class GameController {
 
     
     @GetMapping(Environment.PROFILE_STATS)
-    public ResponseEntity<ApiResponse<List<ProfileStats>>> getProfileStats() {
-        List<ProfileStats> result = gameService.getUserProfileStats(holder.getCurrentUserId());
+    public ResponseEntity<ApiResponse<ProfileInfo>> getProfileStats() {
+        ProfileInfo result = gameService.getUserProfileStats(holder.getCurrentUserId());
+        return ResponseEntity.ok(ApiResponse.ok(result));
+    }
+
+    @GetMapping(Environment.GAME_REPORT)
+    public ResponseEntity<ApiResponse<GameReportDTO>> getGameReport(@RequestParam Long id) {
+        GameReportDTO result = gameService.getGameReport(id);
         return ResponseEntity.ok(ApiResponse.ok(result));
     }
 }

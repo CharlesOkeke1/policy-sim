@@ -8,6 +8,8 @@ import getDeviceInfo from '../utils/GetDeviceInfo';
 import { useAuth } from '../services/AuthProvider';
 import { fetchUserIp } from '../services/ApiService';
 import Input from '../shared/Input';
+import type { ToastData } from '../components/Dashboard';
+import { useToast } from '../services/ToastContext';
 
 interface LoginRequest {
     email: string;
@@ -27,6 +29,7 @@ const Login = () => {
     const router = useNavigate();
 
     const {login} = useAuth();
+    const {setToastData} = useToast();
 
     useEffect(() => {
         fetchUserIp().then((ip) => {
@@ -54,10 +57,19 @@ const Login = () => {
 
                 localStorage.setItem("refreshToken", res.result.refreshToken);
                 router(`/home/${res.result.sessionHash}/dashboard`, { replace: true });
+
+                const toast: ToastData = {
+                    main: `Login successful`,
+                    supporting: "Login successful. Check your notifications for updates",
+                    canClose: true,
+                    theme: "good"
+                }
+            
+                setToastData(toast);
             }
         } catch (error) {
             if (error instanceof TypeError) {
-                router("/server-error");
+                // router("/server-error");
                 setError("We cant reach policysim right now");
             }
             setError("Login failed, please try again");

@@ -6,33 +6,39 @@ import { useAuth } from '../services/AuthProvider';
 import { StatCard } from '../shared/StatCard';
 import Input from '../shared/Input';
 import { ButtonLoader } from '../shared/ButtonLoader';
-import close from '../assets/close.svg';
+import closeIcon from '../assets/close.svg';
 import { getProfileStats, requestPasswordChange } from '../services/ApiService';
-import { useGameData } from '../services/GameDataKeys';
+import { useGameData, usePaginatedGames } from '../services/GameDataKeys';
 import type { ProfileStats } from '../dtos/Models';
 import PageLoader from '../shared/PageLoader';
+import type { ToastData } from './Dashboard';
+import { useToast } from '../services/ToastContext';
+import { formatDate, formatDateMonth } from '../utils/Formatting';
 
 const Profile = () => {
     const {user} = useAuth();
     const [showDelete, setShowDelete] = useState(false);
     const [showPassChange, setShowPassChange] = useState(false);
+    const [showEditProfile, setShowEditProfile] = useState(false);
     const [username, setUsername] = useState("");
     const [submitted, setSubmitted] = useState(false);
+    const {setToastData} = useToast();
     const readyToPost = username === user?.name;
 
-    const cityData = useGameData()[5];
+    const cityData = useGameData()[4];
     const statsQuery = useGameData()[3];
-    const userDataQuery = useGameData()[4];
+    const gamesQuery = usePaginatedGames(user? user.id : 0, 0, 5);
 
-    const userGames: any = userDataQuery.data ?? undefined;
+    const gamesCount = gamesQuery.data?.gameCount ?? 0;
     const userStats: any = statsQuery.data ?? undefined;
-    const profileStats: ProfileStats[] | undefined = cityData.data ?? undefined;
+    const profileStats: ProfileStats[] | undefined = cityData.data?.stats ?? undefined;
+
     if (profileStats) {
         profileStats.sort((a,b) => b.cityGames - a.cityGames);
     }
 
     const bestCity = [...(profileStats ?? [])].sort((a, b) => b.bestScore - a.bestScore)[0];
-    const loading = cityData.isPending || statsQuery.isPending || userDataQuery.isPending;
+    const loading = cityData.isPending || statsQuery.isPending || gamesQuery.isPending;
 
     function deleteAccount() {
         console.log("DELETED");
@@ -41,6 +47,15 @@ const Profile = () => {
     async function requestPassChange() {
         await requestPasswordChange();
         setShowPassChange(false);
+        
+        const toast: ToastData = {
+            main: `Password reset request successful`,
+            supporting: "Password reset request successful, check your email and follow its instructions",
+            canClose: true,
+            theme: "warn"
+        }
+
+        setToastData(toast);
     }
 
     function closeDeleteModal() {
@@ -60,7 +75,7 @@ const Profile = () => {
 
                         <div className="profile-identity__body">
                             <h1 className="profile-identity__name">{user?.name.split("_")[0]}</h1>
-                            <p className="profile-identity__meta">{'@' + user?.name + ' · Governing since Oct 2026'}</p>
+                            <p className="profile-identity__meta">{'@' + user?.name + ' · Governing since ' + formatDateMonth(cityData.data?.createdAt ?? "")}</p>
 
                             <ul className="profile-identity__pills">
                                 <StatusPill content={'Global rank #214'} type='SUCCESS'/>
@@ -79,10 +94,10 @@ const Profile = () => {
 
                     {/* Career stats */}
                     <section className="profile-stats" aria-label="Career">
-                        <StatCard label='Games played' stat={userGames?.length ?? "0"} supporting={'9 completed · 2 in progress'}></StatCard>
+                        <StatCard label='Games played' stat={gamesCount ?? "0"} supporting={'9 completed · 2 in progress'}></StatCard>
                         <StatCard label='Average score' stat={userStats && userStats?.avgScore ? userStats?.avgScore.toFixed(2) : "0"} supporting={'Completed games only'}></StatCard>
                         <StatCard label='Best score' stat={bestCity.bestScore.toFixed(2)} supporting={'At ' + bestCity.stateId}></StatCard>
-                        <StatCard label='Games won' stat={(userStats?.finishedFirst / userGames?.length * 100).toFixed(2) + '%'} supporting={userStats?.finishedFirst + ' of 9 completed games'}></StatCard>
+                        <StatCard label='Games won' stat={((userStats?.finishedFirst / gamesCount * 100) || 0).toFixed(2) + '%'} supporting={userStats?.finishedFirst + ' of ' + gamesCount + ' games'}></StatCard>
                         <StatCard label='Months governed' stat={userStats?.monthsGoverned} supporting={'About ' + Math.floor(userStats?.monthsGoverned/12) + ' simulated years'}></StatCard>
                     </section>
 
@@ -134,7 +149,7 @@ const Profile = () => {
                             </div>
                             <div className="profile-account__row">
                             <dt>Joined</dt>
-                            <dd>14 Oct 2026</dd>
+                            <dd>{formatDateMonth(cityData.data?.createdAt ?? "")}</dd>
                             </div>
                         </dl>
 
@@ -152,24 +167,20 @@ const Profile = () => {
                                 <div className='delete_header' >
                                     <p className='modal_header'>Delete your account</p>
                                     <div className='close_container' onClick={() => closeDeleteModal()}>
-                                        <img src={close} className='close_icon'/>
+                                        <img src={closeIcon} className='close_icon'/>
                                     </div>                            
                                 </div>
                                 
-                                <p className='modal_sub_header'>Are you sure you want to delete your account. Your data will not be recoverable</p>
+                                <p className='modal_sub_header'>Are you sure you want to <strong>delete your account</strong>? Your data will not be <strong>recoverable</strong>.</p>
                                 <Input label='Enter your username to confirm' type='text' inputType='text'
                                 value={username} placeholder='Enter your username'
                                 setValue={setUsername} gap={0} isAuth={false}/>
-                                {/* <div className='your_game_summary_item'>
-                                    <p>Difficulty</p>
-                                    <p>{activeState?.difficulty}</p>
-                                </div> */}
                                 <button className='delete_btn' 
                                 onClick={() => deleteAccount()} 
                                 disabled={!readyToPost}
                                 style={{
                                     backgroundColor: readyToPost ? "var(--status-delete)" : "", 
-                                    color: readyToPost ? "var(--btn-primary-text)" : "" 
+                                    color: readyToPost ? "white" : "" 
                                 }}>
                                     { submitted ?
                                         <ButtonLoader/> : <p>Delete your account</p>
@@ -186,7 +197,7 @@ const Profile = () => {
                                 <div className='delete_header' onClick={() => setShowPassChange(false)}>
                                     <p className='modal_header'>Reset Password</p>
                                     <div className='close_container'>
-                                        <img src={close} className='close_icon'/>
+                                        <img src={closeIcon} className='close_icon'/>
                                     </div>                            
                                 </div>
                                 
@@ -209,4 +220,4 @@ const Profile = () => {
     )
 }
 
-export default Profile
+export default Profile;

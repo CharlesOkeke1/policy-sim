@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router";
-import type { User } from "../dtos/Models";
-import { produrl } from "../utils/FetchWrapper";
+import type { ApiResponse, User } from "../dtos/Models";
+import { customFetch, produrl } from "../utils/FetchWrapper";
 
 export async function isUserAuthenticated(): Promise<User | undefined> {
     const payload = {
@@ -8,19 +8,7 @@ export async function isUserAuthenticated(): Promise<User | undefined> {
     };
 
     try {
-        const response = await fetch(`${produrl}/api/au/users/me`, {
-            method: "POST",
-            credentials: 'include',
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(payload)
-        });
-
-        if (!response.ok) return undefined;
-
-        const data = await response.json();
-
+        const data: ApiResponse<any> = await customFetch({method: "POST", url: `${produrl}/api/au/users/me`, body: payload});
         if (data.code !== 200) return undefined;
 
         sessionStorage.setItem("userId", data.result.id);

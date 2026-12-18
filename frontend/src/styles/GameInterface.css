@@ -134,10 +134,9 @@
 }
 
 
-/* for your start modal */
 .start-modal::backdrop {
-  background: rgba(17, 18, 20, 0.45);
-  backdrop-filter: blur(3px);
+    background: rgba(17, 18, 20, 0.45);
+    backdrop-filter: blur(3px);
 }
 
 .start-modal {

@@ -60,6 +60,7 @@ button:active {
   --text-h1: 30px;        /* page title: "My Games", "Dashboard" */
   --text-h1-auth: 28px;   /* sign-up form title "Create your account" */
   --text-stat-lg: 28px;   /* dashboard top stat tile values (mono) */
+  --text-icon-lg: 26px;
   --text-stat: 22px;      /* summary strip values, card Score/Rank/Month, metric tiles (mono) */
   --text-logo-mark: 18px; /* the "P" in the logo square */
   --text-card-title: 17px;/* city name on a game card */
@@ -172,6 +173,13 @@ button:active {
   --status-neutral: #52525B;
   --status-neutral-bg: rgba(82, 82, 91, 0.08);
   --status-delete: #d1242f;
+
+  /* Solid versions for anything that floats above the page (toasts, popovers) */
+  --status-good-surface:    color-mix(in srgb, var(--status-good) 8%, var(--bg-surface));
+  --status-warn-surface:    color-mix(in srgb, var(--status-warn) 8%, var(--bg-surface));
+  --status-bad-surface:     color-mix(in srgb, var(--status-bad) 8%, var(--bg-surface));
+  --status-info-surface:    color-mix(in srgb, var(--status-info) 8%, var(--bg-surface));
+  --status-neutral-surface: color-mix(in srgb, var(--status-neutral) 8%, var(--bg-surface));
 
   /* Pill border = status colour at ~27% alpha (append "44" to the hex) */
 

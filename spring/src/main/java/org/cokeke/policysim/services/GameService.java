@@ -6,9 +6,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.cokeke.policysim.dtos.GameReportDTO;
 import org.cokeke.policysim.dtos.MiniStats;
 import org.cokeke.policysim.dtos.Policy;
+import org.cokeke.policysim.dtos.PolicyCount;
+import org.cokeke.policysim.dtos.ProfileInfo;
 import org.cokeke.policysim.dtos.ProfileStats;
+import org.cokeke.policysim.dtos.ReportStats;
 import org.cokeke.policysim.dtos.ResumeGameSvcRes;
 import org.cokeke.policysim.dtos.StatePreview;
 import org.cokeke.policysim.exceptions.GameNotFoundException;
@@ -71,6 +75,17 @@ public class GameService {
         "manchester", "Manchester",
         "milton-keynes", "Milton Keynes",
         "plymouth", "Plymouth"
+    );
+
+    public static final Map<String, String> POLICY_NAMES = Map.of(
+        "HOLD", "Hold",
+        "RAISE_TAXES", "Raise taxes",
+        "CUT_TAXES", "Cut taxes",
+        "EXPAND_SPENDING", "Expand spending",
+        "AUSTERITY", "Austerity",
+        "INVEST_INFRASTRUCTURE", "Invest in infrastructure",
+        "HOUSEHOLD_SUPPORT", "Household support",
+        "DEBT_RESTRUCTURING", "Debt restructuring"
     );
 
     public GameService(GameRepository gameRepository, UserService userService, RoundService roundSvc,
@@ -263,7 +278,7 @@ public class GameService {
         return new ResumeGameSvcRes(gameId, game.getSeed(), game.getDifficulty(), game.getTotalRounds(), game.getUser().getId(), session.getEngineToken());
     }
 
-    public List<ProfileStats> getUserProfileStats(Long userId) {
+    public ProfileInfo getUserProfileStats(Long userId) {
         User u = userService.getUserById(userId);
         List<ProfileStats> stats = repo.getProfileStats(userId).orElse(new ArrayList<>());
 
@@ -272,7 +287,7 @@ public class GameService {
                 stats.add(new ProfileStats(id, 0L, 0.0, 0.0));            
             }
 
-            return stats;
+            return new ProfileInfo(u.getCreatedAt(), stats);
         }
 
         List<String> ids = stats.stream().map(entry -> entry.stateId()).toList();
@@ -290,7 +305,36 @@ public class GameService {
             entry.bestScore()
         ))
         .toList();
-        return stats;
+        return new ProfileInfo(u.getCreatedAt(), stats);
+    }
+
+    public GameReportDTO getGameReport(Long gameId) {
+        List<PolicyCount> counts = repo.getPolicyCount(gameId).orElse(new ArrayList<>());
+        ReportStats report = repo.getReportStats(gameId).orElse(null);
+
+        if (counts.isEmpty()) {
+            for (String id : POLICY_NAMES.values()) {
+                counts.add(new PolicyCount(id, 0L));            
+            }
+
+            return new GameReportDTO(counts, report);
+        }
+
+        List<String> ids = counts.stream().map(entry -> entry.policy()).toList();
+        for (String id : POLICY_NAMES.keySet()) {
+            if (!ids.contains(id)) {
+                counts.add(new PolicyCount(id, 0L));   
+            }
+        }
+        
+        counts = counts.stream()
+        .map(entry -> new PolicyCount(
+            POLICY_NAMES.get(entry.policy()),
+            entry.count()
+        ))
+        .toList();
+        
+        return new GameReportDTO(counts, report);
     }
 
     @Cacheable(value = "userPaginatedGames", key = "#userId + '-' + #start + '-' + #stop")

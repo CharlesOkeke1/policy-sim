@@ -27,6 +27,8 @@ import { IoHelpOutline } from 'react-icons/io5';
 import { PiTrophy } from 'react-icons/pi';
 import { requestPasswordChange, setUserTheme, THEME_DEBOUNCE_TIME } from '../services/ApiService';
 import { ToTheme } from '../utils/TextFormatting';
+import type { ToastData } from '../components/Dashboard';
+import { useToast } from '../services/ToastContext';
 
 
 
@@ -46,8 +48,8 @@ const Home = () => {
   const [currentTheme, setCurrentTheme] = useState<Theme>(ToTheme(document.documentElement.getAttribute("data-theme") || "System"));
   const [activeStep, setActiveStep] = useState(Number(sessionStorage.getItem("active_step")) ?? 0);
   const [navBarMinimized, setNavBarMinimized] = useState(false);
-  //const [ActiveComponent, setActiveComponent] = useState(<Dashboard setStep={setActiveStep}/>);
   const navBarMinimizeIcon: IconType = navBarMinimized ? FaChevronRight : FaChevronLeft;
+  const {setToastData} = useToast();
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
   useEffect(() => {
@@ -119,6 +121,14 @@ const Home = () => {
   async function logoutUser() {
     postTheme();
     logout();  
+    const toast: ToastData = {
+      main: `Logout successful`,
+      supporting: "Login whenever you choose to continue using PolicySim",
+      canClose: true,
+      theme: "good"
+    }
+
+    setToastData(toast);
   }
 
   async function requestPassChange() {
@@ -167,16 +177,25 @@ const Home = () => {
       </div>
       <div className='main_app'>
         <div className='header'>
-          <div className='input_container'>
-            <img src={searchIcon} className='search_icon'/>
-            <input className='search_input' 
-            placeholder='Search for a game or stats'/>
-          </div>
+          
+
+          {
+            windowWidth <= 768 ?
+            <div className='logoBlock' style={{marginTop: "25px"}}>
+              <img src={document.documentElement.getAttribute("data-theme") === "light" ? lightLogo : darkLogo} className='logoImg'/>
+            </div>
+            :
+            <div className='input_container'>
+              <img src={searchIcon} className='search_icon'/>
+              <input className='search_input' 
+              placeholder='Search for a game or stats'/>
+            </div>
+          }
           
           <div className='info_section'>
             <div style={{marginTop: '3px'}}>
               <CustomIcon icon={FaBell} strokeWidth={30} fill='none' variant="circular" size={"var(--text-stat)"}/>
-            </div>
+            </div>                    
             <div className='user_section'>
               <div className='user'>
                 <div className='nameIcon'>
@@ -239,18 +258,18 @@ const Home = () => {
               </div>
             </div>
             <div className='userdrop_column'>
-              <div className='userdrop_profile' onClick={() => router("/home/profile")}>
+              <div className='userdrop_profile' onClick={() => {pushActiveStep(4); router("/home/profile")}}>
                 <div style={{marginTop: '5px'}}>
                   <CustomIcon icon={FaUser} strokeWidth={40} fill='none' variant="circular" size={"var(--text-logo-mark)"}/>
                 </div>
                 <p>Profile</p>
               </div>
 
-              <div className='userdrop_profile' onClick={() => requestPassChange()}>
+              <div className='userdrop_profile'>
                 <div style={{marginTop: '5px'}}>
                   <CustomIcon icon={IoHelpOutline} strokeWidth={10} fill='black' variant="circular" size={"var(--text-logo-mark)"}/>
                 </div>
-                <p>Reset Password</p>{/*Should be how to play but this is a new feature so it stays */}
+                <p>How to play</p>
               </div>
 
               <div className='userdrop_profile' onClick={() => router("/support")}>

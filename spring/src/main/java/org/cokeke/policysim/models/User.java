@@ -50,6 +50,9 @@ public class User {
     @Column(nullable = true)
     private Integer globalRanking;
 
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
     public Long getId() { return this.id; }
     public String getEmail() { return this.email; }
     public String getHash() { return this.passwordHash; }
@@ -60,6 +63,7 @@ public class User {
     public String getTheme() { return this.theme; }
     public LocalDateTime getThemeChangedLast() { return themeChangedLast; }
     public int getGlobalRanking() { return this.globalRanking; }
+    public LocalDateTime getCreatedAt() { return this.createdAt; }
 
     public void setEmail(String email) { this.email = email; }
     public void setUserName(String n) { this.username = n; }
@@ -80,6 +84,7 @@ public class User {
         this.role = Role.USER;
         this.theme = "Light";
         this.globalRanking = null;
+        this.createdAt = LocalDateTime.now();
     }
 
     @Override

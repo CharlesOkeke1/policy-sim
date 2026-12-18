@@ -24,7 +24,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             console.error("Provider error:", error);
 
             setUser(undefined);
-            router("/server-error");
+            router("/login");
         } finally {
             setLoading(false);
         }

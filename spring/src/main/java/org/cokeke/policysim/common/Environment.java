@@ -25,7 +25,7 @@ public class Environment {
     public static final String GET_USERS_GAMES = "/db/users/{userId}/games";
     public static final String GAMES = "/gm/games";
     public static final String GAME_SESSION = "/gm/games/session";
-    public static final String GAME_BY_ID = "/db/games/{gameId}";
+    public static final String GAME_BY_ID = "/db/games/{gameId:\\d+}";
     public static final String SAVE_GAME = "/gm/games/save/{gameId}";
     public static final String PAGINATED_GAMES_BY_ID = "/db/games/{userId}/paginated";
     public static final String ABANDON_GAME = "/gm/games/abandon-game/{gameId}";
@@ -37,6 +37,7 @@ public class Environment {
     public static final String SESSION_BY_TOKEN = "/gm/games/session/{sessionToken}";
     public static final String RESUME_GAME = "/gm/games/{gameId}/resume";
     public static final String WIN_TO_LOSS_RATIO = "/db/games/win-to-loss-ratio";
+    public static final String GAME_REPORT = "/db/games/report";
 
 
     // RoundController.java

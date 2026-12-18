@@ -10,6 +10,8 @@ import { validateEmail } from '../utils/Formatting';
 import { FiChevronLeft } from 'react-icons/fi';
 import { CustomIcon } from '../shared/Icon';
 import { contactSupport } from '../services/ApiService';
+import type { ToastData } from '../components/Dashboard';
+import { useToast } from '../services/ToastContext';
 
 const Support = () => {
     const {user} = useAuth();
@@ -25,6 +27,7 @@ const Support = () => {
     && content.length> 0
     && validateEmail(senderEmail);
     const [submitted, setSubmitted] = useState(false);
+    const {setToastData} = useToast();
 
     async function sendEmail() {
         const res: ApiResponse<any> = await contactSupport(
@@ -38,6 +41,14 @@ const Support = () => {
         if (res.code > 200 && res.code < 210) {
             setSubmitted(false);
             router("/home/dashboard");
+            const toast: ToastData = {
+                main: `Successfully Contacted Support`,
+                supporting: "Thanks for reaching out. We usually get back within 48 hours.",
+                canClose: true,
+                theme: "good"
+            }
+        
+            setToastData(toast);
         }
 
         setError(res.error ? res.message: "");        

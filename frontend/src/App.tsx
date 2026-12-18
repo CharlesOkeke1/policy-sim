@@ -7,6 +7,8 @@ import { useNavigate } from 'react-router';
 import { useAuth } from './services/AuthProvider';
 import { getUserTheme } from './services/ApiService';
 import PageLoader from './shared/PageLoader';
+import { useToast } from './services/ToastContext';
+import Toast from './shared/Toast';
 
 export default function App() {
     const [status, setStatus] = useState<boolean>(true);
@@ -14,6 +16,7 @@ export default function App() {
     const [loading, setLoading] = useState(false);
     const router = useNavigate();
     const {user} = useAuth();
+    const {toastData, setToastData} = useToast();
 
     useEffect(() => {
         getTheme();
@@ -24,6 +27,7 @@ export default function App() {
             const url = `${produrl}/api/pu/server/status`;
             const response = await fetch(url, {
                 method: "GET",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 }
@@ -34,7 +38,7 @@ export default function App() {
             setUpTime(data.result.expectedUpTime);
         } catch(error) {
             if (error instanceof TypeError) {
-                router("/server-error");
+                // router("/server-error");
             }
         }
     }
@@ -62,11 +66,27 @@ export default function App() {
         getServerStatus();
     }, []);
 
+    useEffect(() => {
+        if (toastData !== undefined) {
+            setTimeout(() => {
+                setToastData(undefined);
+            }, 5000);
+        }
+    }, [toastData]);
+
+    function close() {
+        setToastData(undefined);
+    }
+
 
     return (
         loading ?
         <PageLoader/> 
             :
-        <MaintenanceGate status={status} upTime={upTime} />
+        <>
+            <MaintenanceGate status={status} upTime={upTime} />
+            <Toast main={toastData?.main ?? ""} supporting={toastData?.supporting ?? ""} canClose={toastData?.canClose ?? false}
+            showToast={toastData !== undefined} theme={toastData?.theme ?? "neutral"} close={() => close()}/>   
+        </>
     );
 }

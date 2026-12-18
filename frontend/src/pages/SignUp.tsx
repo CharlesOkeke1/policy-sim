@@ -7,6 +7,8 @@ import { customFetch, produrl } from '../utils/FetchWrapper';
 import { flushInput, validateEmail } from '../utils/Formatting';
 import type { ApiResponse } from '../dtos/Models';
 import Input from '../shared/Input';
+import type { ToastData } from '../components/Dashboard';
+import { useToast } from '../services/ToastContext';
 
 interface SignUpRequest {
     username: string;
@@ -29,6 +31,7 @@ const SignUp = () => {
     !flushInput(username) && validateEmail(email) && strength >= 4;
     const [signupfailed, setFailed] = useState(false);
     const hasError = signupfailed || !readyToPost;
+    const {setToastData} = useToast();
     
     useEffect(() => {
         if (flushInput(username)) {
@@ -53,6 +56,17 @@ const SignUp = () => {
     useEffect(() => {
         getStrength(password);
     }, [password]);
+
+    function setToastError(err: string) {
+        const toast: ToastData = {
+            main: `Signup failed`,
+            supporting: err,
+            canClose: true,
+            theme: "bad"
+        }
+    
+        setToastData(toast);
+    }
 
     async function signUp() {
         if (passwordsMismatch) {
@@ -82,9 +96,17 @@ const SignUp = () => {
 
             if (res.code === 201 || res.code === 200) {
                 router("/login", {replace: true});
+                const toast: ToastData = {
+                    main: `Signup successful`,
+                    supporting: "Signup successful, Build. Govern. Prosper",
+                    canClose: true,
+                    theme: "good"
+                }
+            
+                setToastData(toast);
             } else {
                 setFailed(true);
-                setError(res.message);
+                setToastError(res.message);
             }
         } catch (error) {
             console.log(error);

@@ -5,20 +5,19 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import type { Difficulty } from "../components/NewGame";
-import type { ApiResponse, Stat, StatePreview, Policy, LoginRequest, User, ThemeResponse, MyGeoLocation, MiniStatsResponse, ProfileStats } from "../dtos/Models";
+import type { ApiResponse, Stat, StatePreview, Policy, LoginRequest, User, ThemeResponse, MyGeoLocation, MiniStatsResponse, ProfileStats, ProfileInfo } from "../dtos/Models";
 import { customFetch, produrl } from "../utils/FetchWrapper";
-import { useAuth } from "./AuthProvider";
 import getDeviceInfo from "../utils/GetDeviceInfo";
 
 
 export const API_DELAY = 350; // 0.35seconds
 export const THEME_DEBOUNCE_TIME = 7500;
 
-export const getUserData = async (): Promise<any> => {
-    const api = `${produrl}/api/db/users/${sessionStorage.getItem("userId")}/games`;
-    const res: ApiResponse<any> = await customFetch({method: "GET", url: api});
-    return res.result;
-}
+// export const getUserData = async (): Promise<any> => {
+//     const api = `${produrl}/api/db/users/${sessionStorage.getItem("userId")}/games`;
+//     const res: ApiResponse<any> = await customFetch({method: "GET", url: api});
+//     return res.result;
+// }
 
 export const getUserStats = async (): Promise<Stat> => {
     const api = `${produrl}/api/db/games/${sessionStorage.getItem("userId")}/stats`;
@@ -32,9 +31,15 @@ export const getStates = async (): Promise<StatePreview[]> => {
     return res.result;
 }
 
-export const getProfileStats = async (): Promise<ProfileStats[]> => {
+export const getProfileStats = async (): Promise<ProfileInfo> => {
     const api = `${produrl}/api/pr/users/profile-stats`;
-    const res: ApiResponse<ProfileStats[]> = await customFetch({method: "GET", url: api});
+    const res: ApiResponse<ProfileInfo> = await customFetch({method: "GET", url: api});
+    return res.result;
+}
+
+export const getGameReport = async (id: number): Promise<any> => {
+    const api = `${produrl}/api/db/games/report?id=${id}`; 
+    const res: ApiResponse<any> = await customFetch({method: "GET", url: api});
     return res.result;
 }
 

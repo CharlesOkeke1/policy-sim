@@ -146,12 +146,12 @@ const MyGameCard = (props: MyGameCardProps) => {
                 </div>
                 {
                     tag === "Completed" ?
-                    <div className='btn_resume view_report'>
+                    <div className='btn_resume view_report' onClick={() => props.click()}>
                         View report
                     </div>
                     : (
                         tag === "Abandoned" ? 
-                        <div className='btn_resume view_report'>
+                        <div className='btn_resume view_report' onClick={() => props.click()}>
                             View report
                         </div>                     
                         :

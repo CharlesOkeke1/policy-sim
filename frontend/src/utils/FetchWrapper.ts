@@ -38,7 +38,7 @@ export async function customFetch<T>({ method, url, body }: FetchOptions): Promi
     return response.json() as Promise<T>;
   } catch (error) {
     if (error instanceof TypeError) {
-      window.location.href = "/server-error";
+      // window.location.href = "/server-error";
     }
     throw error;
   }

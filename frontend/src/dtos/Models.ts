@@ -98,3 +98,10 @@ export interface ProfileStats {
     bestRank: number;
     bestScore: number;
 }
+
+export interface ProfileInfo {
+    createdAt: string;
+    stats: ProfileStats[];
+}
+
+export type ToastTheme = "good" | "bad" | "warn" | "info" | "neutral";

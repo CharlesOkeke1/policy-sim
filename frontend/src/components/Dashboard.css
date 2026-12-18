@@ -307,12 +307,28 @@
     height: 100%;
 }
 
+.close_container {
+    height: 24px;
+    width: 24px;
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-surface);
+    border-radius: var(--radius-sm);
+}
+
+.close_container:active,
+.close_container:hover {
+    background-color: var(--bg-page);
+}
+
 @media (max-width: 900px) {
     .dashboard {
         display: flex;
         flex-direction: column;
         min-height: 100%;
-        padding-bottom: 330px;
+        padding-bottom: 250px;
         overflow-x: hidden;
     }
 

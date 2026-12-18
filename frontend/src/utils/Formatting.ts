@@ -16,6 +16,14 @@ export function formatDateNoSecond(date: string): string {
     });
 }
 
+export function formatDateMonth(date: string): string {
+    return new Date(date).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC"
+    });
+}
 
 export function formatDateFull(date: string): string {
     return new Date(date).toLocaleDateString("en-GB", {
@@ -37,28 +45,32 @@ export function getSecondsBetweenDates(date1: string, date2: string): number {
 }
 
 export function formatSecondsBetweenDates(secondsAgo: number): string {
+    secondsAgo = Math.floor(secondsAgo);
+
     if (secondsAgo <= 0) return "expected now";
 
-    if (secondsAgo > 0 && secondsAgo < 60) {
+    if (secondsAgo < 60) {
         return `${secondsAgo}s`;
     }
 
     const minutesAgo = Math.floor(secondsAgo / 60);
-    const secondsPart = secondsAgo - (minutesAgo * 60);
+    const secondsPart = secondsAgo % 60;
+
     if (minutesAgo < 60) {
         return `${minutesAgo}min ${secondsPart}s`;
     }
 
     const hoursAgo = Math.floor(minutesAgo / 60);
-    const minsPart = minutesAgo - (hoursAgo * 60);
+    const minsPart = minutesAgo % 60;
+
     if (hoursAgo < 24) {
         return `${hoursAgo}h ${minsPart}min ${secondsPart}s`;
     }
-    
+
     const daysAgo = Math.floor(hoursAgo / 24);
-    const hoursPart = hoursAgo - (daysAgo * 24);
+    const hoursPart = hoursAgo % 24;
+
     return `${daysAgo}d ${hoursPart}h ${minsPart}min ${secondsPart}s`;
-    
 }
 
 export function formatDateSeconds(date: string): string {

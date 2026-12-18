@@ -29,6 +29,8 @@ import { resumeGameInProgress } from '../services/ApiService';
 import { useAuth } from '../services/AuthProvider';
 import { useQueryClient } from '@tanstack/react-query';
 import { ButtonLoader } from '../shared/ButtonLoader';
+import { useToast } from '../services/ToastContext';
+import type { ToastData } from '../components/Dashboard';
 
 
 /**
@@ -83,7 +85,7 @@ export const GameInterface = () => {
     const [pauseDisplayTime, setPauseDisplayTime] = useState("");
     const queryClient = useQueryClient();
     const [gameFinished, setGameFinished] = useState(false);
-    const [advanced, setAdvanced] = useState(false);
+    const {setToastData} = useToast();
     
     useEffect(() => {
         getPolicies();
@@ -147,6 +149,17 @@ export const GameInterface = () => {
         }].slice(-24));    
     }
 
+    function finishToast() {
+        const toast: ToastData = {
+            main: `Game #${gameData.game.id} successfully finished`,
+            supporting: "The game has been finished and saved. View its report at My Games",
+            canClose: true,
+            theme: "good"
+        }
+
+        setToastData(toast);
+    }
+
     async function playRound() {
         const start = Date.now();
         setPreviousUserRoundData(userRoundData);
@@ -167,6 +180,7 @@ export const GameInterface = () => {
             
             if (res.success) {
                 await invalidateuserDataQueries();
+                finishToast();
                 closeConnection(1000, "Game has finished");
                 navToStep(0, "dashboard");
             }
@@ -195,7 +209,6 @@ export const GameInterface = () => {
     }
 
     async function invalidateuserDataQueries() {
-        await queryClient.invalidateQueries({ queryKey: ['user_game_data'] });
         await queryClient.invalidateQueries({ queryKey: ['user_stats'] });
         await queryClient.invalidateQueries({ queryKey: ['win_to_loss_ratio_'] });
         await queryClient.invalidateQueries({ queryKey: ['mini_stats_'] });
@@ -243,7 +256,15 @@ export const GameInterface = () => {
     async function saveGame() {
         const id = activeState && activeState.state ? activeState.state.id : gameData.game.stateId;
         const res: any = await postToServer("SAVE_GAME", {stateId: id});
+        
+        const toast: ToastData = {
+            main: `Game #${gameData.game.id} has been saved`,
+            supporting: "The game has been saved, head to My Games to continue it whenever.",
+            canClose: true,
+            theme: "warn"
+        }
 
+        setToastData(toast);
         closeUp(res?.success);        
     }
 
@@ -251,7 +272,6 @@ export const GameInterface = () => {
         if (resSuccess) {
             navToStep(0, "dashboard");
             closeConnection(1000, "Game has been saved");
-            queryClient.invalidateQueries({ queryKey: ['user_game_data'] });
             queryClient.invalidateQueries({ queryKey: ["user", user?.id, "_games"] });
         }
     }
@@ -260,6 +280,14 @@ export const GameInterface = () => {
         const payload = { gameId: gameData.game.id, stateId: activeState.state.id }
         const res: any = await postToServer("ABANDON_GAME", payload);
 
+        const toast: ToastData = {
+            main: `Game #${gameData.game.id} was abandoned`,
+            supporting: "The game has been abandoned, go to My Games to view its report.",
+            canClose: true,
+            theme: "bad"
+        }
+
+        setToastData(toast);
         closeUp(res?.success);
     }
 
