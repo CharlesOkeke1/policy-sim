@@ -9,6 +9,7 @@ import { getUserTheme } from './services/ApiService';
 import PageLoader from './shared/PageLoader';
 import { useToast } from './services/ToastContext';
 import Toast from './shared/Toast';
+import Sabbath from './pages/Sabbath';
 
 export default function App() {
     const [status, setStatus] = useState<boolean>(true);
@@ -17,6 +18,9 @@ export default function App() {
     const router = useNavigate();
     const {user} = useAuth();
     const {toastData, setToastData} = useToast();
+    const [now, setNow] = useState(new Date(Date.now()));
+    const isSabbath: boolean = now.getDay() === 6; // Well its meant to be the 7th day but the world doesn't know the truth
+    const sabbathUptime = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 7, 0, 0); 
 
     useEffect(() => {
         getTheme();
@@ -80,13 +84,16 @@ export default function App() {
 
 
     return (
-        loading ?
-        <PageLoader/> 
-            :
-        <>
-            <MaintenanceGate status={status} upTime={upTime} />
-            <Toast main={toastData?.main ?? ""} supporting={toastData?.supporting ?? ""} canClose={toastData?.canClose ?? false}
-            showToast={toastData !== undefined} theme={toastData?.theme ?? "neutral"} close={() => close()}/>   
-        </>
+        isSabbath ?
+            <Sabbath upTime={sabbathUptime.toISOString()}/> 
+        : 
+            loading ?
+                <PageLoader/> 
+                    :
+                <>
+                    <MaintenanceGate status={status} upTime={upTime} />
+                    <Toast main={toastData?.main ?? ""} supporting={toastData?.supporting ?? ""} canClose={toastData?.canClose ?? false}
+                    showToast={toastData !== undefined} theme={toastData?.theme ?? "neutral"} close={() => close()}/>   
+                </>
     );
 }

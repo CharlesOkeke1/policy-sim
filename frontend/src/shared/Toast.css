@@ -3,7 +3,7 @@
     bottom: 40px;
     left: 50%;
     transform: translateX(-50%);
-    z-index: 200;
+    z-index: 200000;
     width: 40%;
 }
 
@@ -11,7 +11,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: var(--padding-lg);
+    padding: 12px 20px;
     border-radius: 12px;
     width: 100%;
     justify-self: center;
@@ -36,6 +36,6 @@
         width: 75%;
         left: 50%;
         bottom: 20px;
-        transform: translateX(-54%);
+        transform: translateX(-56.5%);
     }
 }

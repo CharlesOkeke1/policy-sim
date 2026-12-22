@@ -25,10 +25,12 @@ import {
 import { CustomIcon } from '../shared/Icon';
 import { IoHelpOutline } from 'react-icons/io5';
 import { PiTrophy } from 'react-icons/pi';
-import { requestPasswordChange, setUserTheme, THEME_DEBOUNCE_TIME } from '../services/ApiService';
+import { getLeaderboard, requestPasswordChange, setUserTheme, THEME_DEBOUNCE_TIME } from '../services/ApiService';
 import { ToTheme } from '../utils/TextFormatting';
 import type { ToastData } from '../components/Dashboard';
 import { useToast } from '../services/ToastContext';
+import type { ApiResponse } from '../dtos/Models';
+import { useQueryClient } from '@tanstack/react-query';
 
 
 
@@ -36,6 +38,7 @@ export interface ChildProps {
   setNavBarMinimized: React.Dispatch<React.SetStateAction<boolean>>;
   setActiveStep: React.Dispatch<React.SetStateAction<number>>;
   windowWidth: number;
+  setShowNav: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export type Theme = 'Light' | 'Dark' | 'System';
@@ -43,22 +46,20 @@ export type Theme = 'Light' | 'Dark' | 'System';
 const Home = () => {
   const th = document.documentElement.getAttribute("data-theme");
   const router = useNavigate();
-  const {user, logout} = useAuth();
+  const {user, setUser, logout} = useAuth();
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [currentTheme, setCurrentTheme] = useState<Theme>(ToTheme(document.documentElement.getAttribute("data-theme") || "System"));
   const [activeStep, setActiveStep] = useState(Number(sessionStorage.getItem("active_step")) ?? 0);
   const [navBarMinimized, setNavBarMinimized] = useState(false);
+  const [showNav, setShowNav] = useState(true);
   const navBarMinimizeIcon: IconType = navBarMinimized ? FaChevronRight : FaChevronLeft;
   const {setToastData} = useToast();
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  const client = useQueryClient();
 
   useEffect(() => {
     setTheme(currentTheme);
   }, []);
-
-  // useEffect(() => {
-  //   if (user === undefined) router("/login");
-  // }, []);
 
   useEffect(() => {
     function handleResize() {
@@ -77,14 +78,8 @@ const Home = () => {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // useEffect(() => {
-  //   setInterval(() => {
-  //     postTheme();
-  //   }, 2 * 60 * 1000);
-  // },[]);
-
   useEffect(() => {
-    const theme = sessionStorage.getItem("current_theme") as Theme || "";
+    const theme = localStorage.getItem("current_theme") as Theme || "";
     setTheme(theme);
   }, []);
 
@@ -99,11 +94,11 @@ const Home = () => {
       const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches;
       const systemTheme = isDarkMode ? 'Dark' : 'Light';
       setCurrentTheme("System");
-      sessionStorage.setItem("current_theme", "System");
+      localStorage.setItem("current_theme", "System");
       document.documentElement.setAttribute("data-theme", systemTheme.toLowerCase());
     } else {
       setCurrentTheme(theme);
-      sessionStorage.setItem("current_theme", theme);
+      localStorage.setItem("current_theme", theme);
       document.documentElement.setAttribute("data-theme", theme.toLowerCase());
     }  
   }
@@ -120,19 +115,33 @@ const Home = () => {
 
   async function logoutUser() {
     postTheme();
-    logout();  
-    const toast: ToastData = {
-      main: `Logout successful`,
-      supporting: "Login whenever you choose to continue using PolicySim",
-      canClose: true,
-      theme: "good"
+    const token = localStorage.getItem("refreshToken");
+    if (!token) return;
+    const res: ApiResponse<any> = await logout(token);  
+    if (res.code === 200) {
+      router("/login");
+      setUser(undefined);
+      sessionStorage.clear();
+      localStorage.removeItem("refreshToken");
+      client.invalidateQueries();
+
+      const toast: ToastData = {
+        main: `Logout successful`,
+        supporting: "Login whenever you choose to continue using PolicySim",
+        canClose: true,
+        theme: "good"
+      }
+
+      setToastData(toast);
+    } else {
+      const toast: ToastData = {
+        main: `Logout failed`,
+        supporting: res.message,
+        canClose: true,
+        theme: "bad"
+      }
+      setToastData(toast);
     }
-
-    setToastData(toast);
-  }
-
-  async function requestPassChange() {
-    await requestPasswordChange();
   }
 
   function pushActiveStep(step: number) {
@@ -214,27 +223,14 @@ const Home = () => {
               </div>
             </div>
           </div>
-        </div>
-        {
-          windowWidth <= 768 ?
-          <div className='min_nav_bar'>
-            <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(0); router("/home/dashboard")}} step={0} current_step={activeStep} iconPath={FaHouse} main_text='Dashboard'/>
-            <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(1); router("/home/my-games")}} step={1} current_step={activeStep} iconPath={FaGamepad} main_text='My Games' />
-            <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(2); router("/home/new-game")}} step={2} current_step={activeStep} iconPath={FaPlus} main_text='Play New Game' 
-            fill='var(--text-primary)' stroke={10}/>
-            <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(3); router("/home/global-rankings")}} step={3} current_step={activeStep} iconPath={PiTrophy} main_text='Global Rankings' 
-            fill='var(--text-primary)' stroke={1}/>
-            <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(4); router("/home/profile")}} step={4} current_step={activeStep} iconPath={FaUser} main_text='Profile' />
-          </div>
-          : ""
-        }
-        
+        </div>      
         
         <div className='active_component'>
           <Outlet context={{
             setNavBarMinimized,
             setActiveStep,
-            windowWidth
+            windowWidth,
+            setShowNav
           }} />
         </div>
       </div>
@@ -295,6 +291,22 @@ const Home = () => {
         </div>
       : 
         <div></div>
+      }
+
+      {
+        windowWidth <= 768 && showNav ?
+          <div className='tabs'>
+            <div className='min_nav_bar'>
+              <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(0); router("/home/dashboard")}} step={0} current_step={activeStep} iconPath={FaHouse} main_text='Dashboard' width="7.5%"/>
+              <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(1); router("/home/my-games")}} step={1} current_step={activeStep} iconPath={FaGamepad} main_text='My Games'  width="7.5%"/>
+              <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(2); router("/home/new-game")}} step={2} current_step={activeStep} iconPath={FaPlus} main_text='Play New Game' 
+              fill='var(--text-primary)' stroke={10} width="7.5%"/>
+              <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(3); router("/home/global-rankings")}} step={3} current_step={activeStep} iconPath={PiTrophy} main_text='Global Rankings' 
+              fill='var(--text-primary)' stroke={1} width="7.5%"/>
+              <NavBarItem minimized={navBarMinimized} onClick={() => {pushActiveStep(4); router("/home/profile")}} step={4} current_step={activeStep} iconPath={FaUser} main_text='Profile'  width="7.5%"/>
+            </div>
+          </div>
+          : ""
       }
     </>
   )

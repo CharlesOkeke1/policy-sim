@@ -325,6 +325,20 @@
     align-items: center;
 }
 
+.modal {
+    width: 100%;
+    max-width: 440px;
+    box-sizing: border-box;
+    padding: 28px;
+    background: var(--bg-surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 24px 64px rgba(17, 18, 20, 0.24), 0 2px 8px rgba(17, 18, 20, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
 @media (max-width: 768px) {
     .profile {
         padding: var(--padding-xl) var(--padding-md) 40px;
@@ -338,5 +352,9 @@
     .profile-cities,
     .profile-account {
         flex-basis: 100%;
+    }
+
+    .modal {
+        max-width: 400px;
     }
 }

@@ -98,4 +98,31 @@ public interface GameRepository extends JpaRepository<Game, Long> {
 
     """, nativeQuery = true)
     Optional<ReportStats> getReportStats(@Param ("gameId") Long gameId);
+
+    @Query(value = """
+        WITH like_games AS (
+            SELECT DISTINCT ON (user_id) *
+            FROM games
+            WHERE state_id = :city
+            AND difficulty = :difficulty
+            ORDER BY user_id, score DESC
+        ),
+        no_like_games AS (
+            SELECT COUNT(*) AS total 
+            FROM like_games
+        ),
+        games_better AS (
+            SELECT (COUNT(*) + 1) AS score
+            FROM like_games lg
+            WHERE lg.score > :score
+        )
+            
+        SELECT ((nlg.total - gb.score)::DOUBLE PRECISION / nlg.total) AS score
+        FROM no_like_games nlg, games_better gb;
+        """, nativeQuery = true)
+    Double rankGame(
+        @Param("score") double score,
+        @Param("difficulty") String difficulty,
+        @Param("city") String city
+    );
 }

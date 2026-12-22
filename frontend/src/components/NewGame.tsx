@@ -1,7 +1,7 @@
 import './NewGame.css';
 import { StateCard } from '../shared/StateCard';
 import rightArrow from '../assets/arrow-right.svg';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { DifficultyCard } from '../shared/DifficultyCard';
 import { useEffect, useState } from 'react';
 import { LengthElement } from '../shared/LengthElement';
@@ -27,13 +27,16 @@ export interface Difficulty {
 
 export const NewGame = ({setActiveStep, setNavBarMinimized, windowWidth}: ChildProps) => {
   const router = useNavigate();
+  const location = useLocation();
+  const isGameRanked = location?.state?.isRanked
   const [activeDifficulty, setActiveDifficulty] = useState<number>(0);
   const [activeState, setActiveState] = useState<number>(0);
   const [chosenState, setChosenState] = useState<any>(null);
+  const [isRanked, setIsRanked] = useState(location?.state ? isGameRanked : false);
   const [chosenDifficulty, setChosenDifficulty] = useState<Difficulty>();
   const [activeLength, setActiveLength] = useState<number>(0);
   const [chosenLength, setChosenLength] = useState(1);
-  const [seed, setSeed] = useState(8264);
+  const [seed, setSeed] = useState(location?.state ? 0 : 1234);
   const [luckColor, setLuckColor] = useState("");
   const [diceIcon, setDiceIcon] = useState<IconType>(() => FaDiceFive);
   const [statesQuery, difficultyQuery] = useGameData();
@@ -94,6 +97,12 @@ export const NewGame = ({setActiveStep, setNavBarMinimized, windowWidth}: ChildP
     });
   }
 
+  useEffect(() => {
+    if (isRanked) {
+      setSeed(0);
+    }
+  }, [isRanked]);
+
   return (
     <>
       {
@@ -152,7 +161,7 @@ export const NewGame = ({setActiveStep, setNavBarMinimized, windowWidth}: ChildP
                   <p className='new_game_step_number'>03</p>
                   <p className='chart_header'>Length and seed</p>
                 </div>
-                <p className='chart_sub_header'>One round is one month. Pick a preset or set your own length. The same seed always produces the same starting world.</p>
+                <p className='chart_sub_header'>One round is one month. Pick a preset or set your own length. The same seed always produces the same starting world. <strong>Ranked games will use server generated seeds.</strong></p>
                 <div className='length_and_seed_row'>
                   <div className='length_container'>
                     <div className='length_obj'>
@@ -238,6 +247,14 @@ export const NewGame = ({setActiveStep, setNavBarMinimized, windowWidth}: ChildP
                 <div className='your_game_summary_item'>
                   <p>Seed</p>
                   <p>{seed}</p>
+                </div>
+                <div className='your_game_summary_item'>
+                  <p>Ranked Game</p>
+                  <label className="switch">
+                    <input className="switch__input" type="checkbox" role="switch" name="isRanked"
+                    checked={isRanked}
+                    onChange={(e) => setIsRanked(e.target.checked)}/>
+                  </label>
                 </div>
                 <div className='startGameBtnContainer' onClick={() => startGame()}>
                   <button className='startGameBtn'>

@@ -6,7 +6,7 @@ import downFillIcon from '../assets/caret-down-sharp-fill.svg';
 import pauseIcon from '../assets/pause-broken.svg';
 import calendarIcon from '../assets/calendar.svg';
 import { useLocation, useNavigate } from 'react-router';
-import { useEffect, useRef, useState } from 'react';
+import { use, useEffect, useRef, useState } from 'react';
 import { YourEconomyStat } from '../shared/YourEconomyStat';
 import { ProgressBar } from '../shared/ProgressBar';
 import PolicyCard from '../shared/PolicyCard';
@@ -85,6 +85,7 @@ export const GameInterface = () => {
     const [pauseDisplayTime, setPauseDisplayTime] = useState("");
     const queryClient = useQueryClient();
     const [gameFinished, setGameFinished] = useState(false);
+    const [seed, setSeed] = useState(activeState?.seed);
     const {setToastData} = useToast();
     
     useEffect(() => {
@@ -214,6 +215,7 @@ export const GameInterface = () => {
         await queryClient.invalidateQueries({ queryKey: ['mini_stats_'] });
         await queryClient.invalidateQueries({ queryKey: ["user", user?.id, "_games"] });
         await queryClient.invalidateQueries({ queryKey: ["profile_stats"] });
+        await queryClient.invalidateQueries({ queryKey: ["user", user?.id, "_games_", 0, 5] });
     }
 
     async function createGame() {
@@ -237,6 +239,7 @@ export const GameInterface = () => {
 
             setGameData(res.result);
             setTotalRounds(res.result.game.noOfRounds);
+            setSeed(res.result.game.seed);
 
             const initData = {
                 ...res.result, 
@@ -294,8 +297,6 @@ export const GameInterface = () => {
     async function pauseGame() {
         setPaused(true);
         setPauseTime((new Date(Date.now())).toString());
-        // const id = activeState && activeState.state ? activeState.state.id : gameData.game.stateId;
-        // const res: any = await postToServer("SAVE_GAME", {stateId: id});
     }
 
     function resumeGame() { setPaused(false); }
@@ -405,7 +406,7 @@ export const GameInterface = () => {
                                     {activeState?.state.name}
                                 </p>
                                 <p className='chosen_state_diff'>
-                                    Game #{gameData?.game ? gameData?.game?.id : !activeState?.isInit ? activeState?.game?.id : "N/A"} · {activeState?.difficulty} · Seed {activeState?.seed}
+                                    Game #{gameData?.game ? gameData?.game?.id : !activeState?.isInit ? activeState?.game?.id : "N/A"} · {activeState?.difficulty} · Seed {seed}
                                 </p>
                             </div>
                         </div>
@@ -599,7 +600,7 @@ export const GameInterface = () => {
                             </div>
                             <div className='your_game_summary_item'>
                                 <p>Seed</p>
-                                <p>{activeState?.seed}</p>
+                                <p>{seed}</p>
                             </div>
                             <div className='startGameBtnContainer' onClick={() => createGame()}>
                                 <button className='startGameBtn'>

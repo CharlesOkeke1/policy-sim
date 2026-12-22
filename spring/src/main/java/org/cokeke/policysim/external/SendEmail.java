@@ -117,4 +117,31 @@ public class SendEmail {
             throw new EmailSendException(e.getMessage());
         }
     }
+
+    public static void deleteAccount(
+        String userEmail, 
+        String firstname,
+        String userName,
+        String restore_until,
+        String changedAt
+    ) {        
+        final MailtrapMail mail = MailtrapMail.builder()
+            .from(new Address(SUPPORT_EMAIL, "PolicySim Support"))
+            .to(List.of(new Address(userEmail)))
+            .templateUuid(EnvConfig.get("MAILTRAP_ACCOUNT_DELETED_TEMPLATE"))
+            .templateVariables(Map.of(
+                "first_name", firstname,
+                "username", userName,
+                "deleted_at", changedAt,
+                "restore_until", restore_until
+            ))
+            .build();
+
+        try {
+            System.out.println(client.send(mail));
+        } catch (Exception e) {
+            System.out.println(e);
+            throw new EmailSendException(e.getMessage());
+        }
+    }
 }

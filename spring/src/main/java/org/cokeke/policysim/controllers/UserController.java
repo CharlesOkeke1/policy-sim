@@ -7,7 +7,9 @@ import java.util.List;
 
 import org.cokeke.policysim.common.ApiResponse;
 import org.cokeke.policysim.common.Environment;
+import org.cokeke.policysim.dtos.LeaderboardDTO;
 import org.cokeke.policysim.dtos.LoginUserServiceRes;
+import org.cokeke.policysim.dtos.PaginatedLeaderboardDTO;
 import org.cokeke.policysim.models.AppSession;
 import org.cokeke.policysim.models.Email;
 import org.cokeke.policysim.models.Token;
@@ -256,4 +258,32 @@ public class UserController {
         GetThemeResponse theme = userSvc.getPreferredTheme(id);
         return ResponseEntity.ok(ApiResponse.ok(theme));
     }
+
+    @PostMapping(Environment.DELETE_ACCOUNT) 
+    public ResponseEntity<ApiResponse<String>> deleteAccount() {
+        userSvc.deleteUser(holder.getCurrentUserId());
+        return ResponseEntity.ok(ApiResponse.ok("Account successfully deleted")); // TEMP
+    }
+
+    // @GetMapping(Environment.LEADERBOARD)
+    // public ResponseEntity<ApiResponse<List<LeaderboardDTO>>> getLeaderboard() {
+    //     List<LeaderboardDTO> lead = userSvc.getRankedUsers();
+    //     return ResponseEntity.ok(ApiResponse.ok(lead));
+    // }
+
+    @GetMapping(value = Environment.LEADERBOARD, params = {"start", "stop"})
+    public ResponseEntity<ApiResponse<PaginatedLeaderboardDTO>> getLeaderboard(
+            @RequestParam int start,
+            @RequestParam int stop
+    ) {
+        PaginatedLeaderboardDTO lead = userSvc.getRankedUsers(start, stop, holder.getCurrentUserId());
+        return ResponseEntity.ok(ApiResponse.ok(lead));
+    }
+
+    @GetMapping(Environment.SEARCH_USER)
+    public ResponseEntity<ApiResponse<List<LeaderboardDTO>>> searchForUsers(@RequestParam String search) {
+        List<LeaderboardDTO> data = userSvc.searchForUsers(search);
+        return ResponseEntity.ok(ApiResponse.ok(data));
+    }
+
 }

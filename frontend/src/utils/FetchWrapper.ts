@@ -38,7 +38,7 @@ export async function customFetch<T>({ method, url, body }: FetchOptions): Promi
     return response.json() as Promise<T>;
   } catch (error) {
     if (error instanceof TypeError) {
-      // window.location.href = "/server-error";
+      //window.location.href = "/server-error";
     }
     throw error;
   }
@@ -63,6 +63,7 @@ export async function handleTokenRefresh(): Promise<boolean> {
     } else if (res.status === 404) window.location.href = "/login";
   } catch (error) {
     console.error('Failed to refresh token', error);
+    //window.location.href = "/server-error";
   }
   return false;
 }

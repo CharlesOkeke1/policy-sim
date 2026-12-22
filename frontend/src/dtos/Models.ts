@@ -1,11 +1,21 @@
-import Login from '../pages/Login';
-import Maintenance from '../pages/Maintenace';
-export interface ApiResponse<T> {
+export class ApiResponse<T> {
     code: number;
     result: T;
     message: string;
     error: number;
+
+    constructor(data: { code: number; result: T; message: string; error: number }) {
+        this.code = data.code;
+        this.result = data.result;
+        this.message = data.message;
+        this.error = data.error;
+    }
+
+    get isOk(): boolean {
+        return this.code === 200;
+    }
 }
+
 
 export interface Stat {
     userId: number;
@@ -46,8 +56,9 @@ export interface User {
 export interface AuthContextType {
     user: User | undefined;
     loading: boolean;
+    setUser: (val: User | undefined) => void; 
     login: (req: LoginRequest) => Promise<ApiResponse<any>>;
-    logout: () => void;
+    logout: (string: string) => Promise<ApiResponse<any>>;
     authenticate: () => void;
     isAuthenticated: boolean;
 }
@@ -105,3 +116,20 @@ export interface ProfileInfo {
 }
 
 export type ToastTheme = "good" | "bad" | "warn" | "info" | "neutral";
+
+export interface LeaderboardDTO {
+    id: number;
+    username: string;
+    rating: number;
+    noRankedGames: number;
+    firstGames: number;
+    sevenDaysAgo: number;
+    rank: number;
+}
+
+export interface PaginatedLeaderboardDTO {
+    leaderboard: LeaderboardDTO[];
+    users: number;
+    user: LeaderboardDTO;
+    previousUser: LeaderboardDTO;
+}

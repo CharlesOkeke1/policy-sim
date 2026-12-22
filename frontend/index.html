@@ -34,7 +34,7 @@
 
     <script>
       (function () {
-        var theme = (sessionStorage.getItem("current_theme") || "Light").toLowerCase();
+        var theme = (localStorage.getItem("current_theme") || "Light").toLowerCase();
         var root = document.documentElement;
         root.setAttribute("data-theme", theme);
       })();

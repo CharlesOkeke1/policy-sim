@@ -1,0 +1,3 @@
+BEGIN;
+    ALTER TABLE games ALTER COLUMN global_score SET DEFAULT 0.0;
+COMMIT;

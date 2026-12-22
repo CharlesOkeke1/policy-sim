@@ -1,6 +1,4 @@
 import React, { use, useEffect, useRef, useState } from 'react'
-import plusIcon from '../assets/add.svg';
-import dropdownIcon from '../assets/dropdown.svg';
 import './Dashboard.css';
 import { StatCard } from '../shared/StatCard';
 import { MiniStatCard } from '../shared/MiniStatCard';
@@ -79,7 +77,7 @@ export const Dashboard = ({setActiveStep, setNavBarMinimized, windowWidth}: Chil
     }));
 
     const [dataEnd, setDataEnd] = useState(data?.length);
-    const [dataStart, setDataStart] = useState(data?.length - 20);
+    const [dataStart, setDataStart] = useState(data?.length > 20 ? data.length - 20 : 0);
     const slicedData = data.slice(dataStart, dataEnd);
 
     function moveBack() {

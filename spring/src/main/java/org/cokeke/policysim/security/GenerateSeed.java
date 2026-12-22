@@ -6,7 +6,7 @@ public class GenerateSeed {
     public GenerateSeed() {}
 
     public static int getRandomSeed() {
-        int rand = (int) (Math.random()*1000);
+        int rand = (int) (Math.random() * 1e6) + 1;
         return rand;
     }
 }

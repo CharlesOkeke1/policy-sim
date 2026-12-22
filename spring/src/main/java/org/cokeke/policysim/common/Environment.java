@@ -19,6 +19,9 @@ public class Environment {
     public static final String SERVER_STATUS = "/pu/server/status";
     public static final int AUTH_RESET_TIMEOUT_ms = 900000;
     public static final String PROFILE_STATS = "/pr/users/profile-stats";
+    public static final String DELETE_ACCOUNT = "/au/users/delete";
+    public static final String LEADERBOARD = "/db/users/global-ranking";
+    public static final String SEARCH_USER = "/db/users/search";
 
 
     // GameController.java

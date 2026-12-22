@@ -13,7 +13,6 @@ import ServerError from "./pages/ServerError";
 import { useAuth } from "./services/AuthProvider";
 import PageLoader from "./shared/PageLoader";
 import "../src/styles/Home.css";
-import Maintenance from "./pages/Maintenace";
 import { Dashboard } from "./components/Dashboard";
 import { NewGame } from "./components/NewGame";
 import { MyGames } from "./components/MyGames";
@@ -23,7 +22,8 @@ import ResetPassword from "./pages/ResetPassword";
 import Profile from "./components/Profile";
 
 export default function AppRoutes() {
-  const { loading } = useAuth();
+  const { loading } = useAuth
+  ();
 
   if (loading) {
     return (

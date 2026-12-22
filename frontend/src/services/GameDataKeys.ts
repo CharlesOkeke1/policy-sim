@@ -1,7 +1,7 @@
 // hooks/useGameData.ts
 
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getDifficulty, getGameReport, getMiniStats, getPaginatedGames, getPolicies, getProfileStats, getStates, getUserStats, getWinToLossRatioOverTime } from "./ApiService";
+import { getDifficulty, getGameReport, getLeaderboard, getMiniStats, getPaginatedGames, getPolicies, getProfileStats, getStates, getUserStats, getWinToLossRatioOverTime, searchLeaderboard } from "./ApiService";
 
 export const useGameData = () => {
     return useQueries({
@@ -137,5 +137,50 @@ export const useMiniStats = (
     return {
         ...query,
         invalidateMiniStats
+    };
+};
+
+export const useLeaderboard = (start: number, stop: number) => {
+    const queryClient = useQueryClient();
+
+    const query = useQuery({
+        queryKey: ["global_rank_", start, "_", stop],
+        queryFn: () => getLeaderboard(start, stop),
+        staleTime: Infinity,
+        refetchOnMount: false,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false
+    });
+
+    const invalidateLeaderboard = () => queryClient.invalidateQueries({
+        queryKey: ["global_rank_", start, "_", stop]
+    });
+
+    return {
+        ...query,
+        invalidateLeaderboard
+    };
+};
+
+
+export const useLeaderboardSearch = (search: string) => {
+    const queryClient = useQueryClient();
+
+    const query = useQuery({
+        queryKey: ["leaderboard_search_", search],
+        queryFn: () => searchLeaderboard(search),
+        staleTime: Infinity,
+        refetchOnMount: false,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false
+    });
+
+    const invalidateLeaderboardSearch = () => queryClient.invalidateQueries({
+        queryKey: ["leaderboard_search_", search]
+    });
+
+    return {
+        ...query,
+        invalidateLeaderboardSearch
     };
 };

@@ -28,6 +28,7 @@ import org.cokeke.policysim.repos.GameSessionRepository;
 import org.cokeke.policysim.responses.DashboardStats;
 import org.cokeke.policysim.responses.GameResponse;
 import org.cokeke.policysim.responses.PaginatedGamesResponse;
+import org.cokeke.policysim.security.GenerateSeed;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
@@ -40,6 +41,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class GameService {
+    private final GenerateSeed generateSeed;
     private final GameRepository repo;
     private final RoundService roundSvc;
     private final UserService userService;
@@ -89,18 +91,25 @@ public class GameService {
     );
 
     public GameService(GameRepository gameRepository, UserService userService, RoundService roundSvc,
-        GameSessionRepository sessionRepo
+        GameSessionRepository sessionRepo, GenerateSeed generateSeed
     ) {
         this.repo = gameRepository;
         this.userService = userService;
         this.roundSvc = roundSvc;
         this.sessionRepo = sessionRepo;
+        this.generateSeed = generateSeed;
     }
 
     @Cacheable(value = "game", key = "#result.id")
     public Game createGame(String stateName, Long userId, int totalRounds, int seed, String difficulty) {
         User user = userService.getUserById(userId);
         Game game = new Game(stateName, user, totalRounds, seed, difficulty);
+
+        if (seed == 0) {
+            game.setSeed(GenerateSeed.getRandomSeed());
+            game.setServerIssuesSeed(true);
+        }
+
         return repo.save(game);
     }
 
@@ -170,6 +179,7 @@ public class GameService {
         game.setEndDate(Instant.now());
         game.setScore(score);
         game.setRank(rank);
+        game.setGlobalScore(repo.rankGame(score, game.getDifficulty(), game.getStateId()));
 
         Session gSession = sessionRepo.findById(game.getSessionId()).orElseThrow(() -> new GameSessionNotFoundException("Game session not found"));
         gSession.setEndTime(Instant.now());

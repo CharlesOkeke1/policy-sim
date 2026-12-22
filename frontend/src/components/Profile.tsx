@@ -7,16 +7,18 @@ import { StatCard } from '../shared/StatCard';
 import Input from '../shared/Input';
 import { ButtonLoader } from '../shared/ButtonLoader';
 import closeIcon from '../assets/close.svg';
-import { getProfileStats, requestPasswordChange } from '../services/ApiService';
+import { deleteAccount, getProfileStats, requestPasswordChange } from '../services/ApiService';
 import { useGameData, usePaginatedGames } from '../services/GameDataKeys';
-import type { ProfileStats } from '../dtos/Models';
+import type { ApiResponse, ProfileStats } from '../dtos/Models';
 import PageLoader from '../shared/PageLoader';
 import type { ToastData } from './Dashboard';
 import { useToast } from '../services/ToastContext';
 import { formatDate, formatDateMonth } from '../utils/Formatting';
+import { Router, useNavigate } from 'react-router';
 
 const Profile = () => {
     const {user} = useAuth();
+    const router = useNavigate();
     const [showDelete, setShowDelete] = useState(false);
     const [showPassChange, setShowPassChange] = useState(false);
     const [showEditProfile, setShowEditProfile] = useState(false);
@@ -24,6 +26,7 @@ const Profile = () => {
     const [submitted, setSubmitted] = useState(false);
     const {setToastData} = useToast();
     const readyToPost = username === user?.name;
+    
 
     const cityData = useGameData()[4];
     const statsQuery = useGameData()[3];
@@ -38,10 +41,41 @@ const Profile = () => {
     }
 
     const bestCity = [...(profileStats ?? [])].sort((a, b) => b.bestScore - a.bestScore)[0];
+    const mostPlayedCity = [...(profileStats ?? [])].sort((a, b) => b.cityGames - a.cityGames)[0];
     const loading = cityData.isPending || statsQuery.isPending || gamesQuery.isPending;
 
-    function deleteAccount() {
+    async function deleteUserAccount() {
         console.log("DELETED");
+        setSubmitted(true);
+
+        try {
+            const res: ApiResponse<string> = await deleteAccount();
+
+            if (res.isOk) {
+                const toast: ToastData = {
+                    main: `Account deleted successfully`,
+                    supporting: "It is sad to see you go!",
+                    canClose: true,
+                    theme: "warn"
+                }
+
+                setToastData(toast);
+                router("/sign-up");
+            }
+            
+        } catch (error: any) {
+            const toast: ToastData = {
+                main: `Account deleted failed`,
+                supporting: error,
+                canClose: true,
+                theme: "bad"
+            }
+
+            setToastData(toast);
+        } finally {
+            setSubmitted(false);
+        }
+    
     }
 
     async function requestPassChange() {
@@ -79,7 +113,7 @@ const Profile = () => {
 
                             <ul className="profile-identity__pills">
                                 <StatusPill content={'Global rank #214'} type='SUCCESS'/>
-                                <StatusPill content={`Favourite city: ${bestCity.stateId}`} type='NEUTRAL'/>
+                                <StatusPill content={`Favourite city: ${mostPlayedCity.stateId}`} type='NEUTRAL'/>
                             </ul>
                         </div>
 
@@ -94,7 +128,7 @@ const Profile = () => {
 
                     {/* Career stats */}
                     <section className="profile-stats" aria-label="Career">
-                        <StatCard label='Games played' stat={gamesCount ?? "0"} supporting={'9 completed · 2 in progress'}></StatCard>
+                        <StatCard label='Games played' stat={gamesCount ?? "0"} supporting={`${userStats?.completed} completed · ${userStats.inProgress} in progress`}></StatCard>
                         <StatCard label='Average score' stat={userStats && userStats?.avgScore ? userStats?.avgScore.toFixed(2) : "0"} supporting={'Completed games only'}></StatCard>
                         <StatCard label='Best score' stat={bestCity.bestScore.toFixed(2)} supporting={'At ' + bestCity.stateId}></StatCard>
                         <StatCard label='Games won' stat={((userStats?.finishedFirst / gamesCount * 100) || 0).toFixed(2) + '%'} supporting={userStats?.finishedFirst + ' of ' + gamesCount + ' games'}></StatCard>
@@ -154,7 +188,7 @@ const Profile = () => {
                         </dl>
 
                         <a href="#" className="profile-account__link" onClick={() => setShowPassChange(true)}>
-                            Change password
+                            Reset password
                         </a>
                         <button type="button" className="profile-account__danger" onClick={() => setShowDelete(true)}>Delete account</button>
                         </section>
@@ -176,7 +210,7 @@ const Profile = () => {
                                 value={username} placeholder='Enter your username'
                                 setValue={setUsername} gap={0} isAuth={false}/>
                                 <button className='delete_btn' 
-                                onClick={() => deleteAccount()} 
+                                onClick={() => deleteUserAccount()} 
                                 disabled={!readyToPost}
                                 style={{
                                     backgroundColor: readyToPost ? "var(--status-delete)" : "", 
@@ -208,7 +242,7 @@ const Profile = () => {
                                     backgroundColor: "var(--btn-primary-bg)", 
                                     color: "var(--btn-primary-text)"
                                 }}>
-                                    <p>Change your password</p>
+                                    <p>Reset your password</p>
                                 </button>  
                             </div>
                         </div>

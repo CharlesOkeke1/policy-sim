@@ -16,7 +16,7 @@ import { useToast } from '../services/ToastContext';
 import type { ToastData } from './Dashboard';
 
 
-export const MyGames = ({setActiveStep, setNavBarMinimized, windowWidth}: ChildProps) => {
+export const MyGames = ({setActiveStep, setShowNav, windowWidth}: ChildProps) => {
   const [statesQuery] = useGameData();
   const [chosenGame, setChosenGame] = useState<any>();
   const [show, setShow] = useState(false);
@@ -85,6 +85,7 @@ export const MyGames = ({setActiveStep, setNavBarMinimized, windowWidth}: ChildP
   function spawnReport(game: any) {
     console.log("SPAWNING");
     setChosenGame(game);
+    setShowNav(false);
 
     setLoadingReport(true);
     setTimeout(() => {
@@ -136,7 +137,7 @@ export const MyGames = ({setActiveStep, setNavBarMinimized, windowWidth}: ChildP
                 </div>
               </div>
               <div className='game_page_row'>
-                <p>Showing {(activePage - 1) * PAGE_SIZE} to {gamesCount >= stop ? stop : gamesCount} games</p>
+                <p>Showing {((activePage - 1) * PAGE_SIZE) + (gamesCount === 0 ? 0 : 1)} to {gamesCount >= stop ? stop : gamesCount} games</p>
                 <div className='page_row'>
                   <div style={{marginTop: '3px', cursor: "pointer"}} onClick={() => decrementPage()}>
                     <CustomIcon icon={FiChevronLeft} stroke='var(--text-muted)' fill='none' strokeWidth={1} variant="circular" size={"var(--text-stat)"}/>
@@ -190,6 +191,7 @@ export const MyGames = ({setActiveStep, setNavBarMinimized, windowWidth}: ChildP
         <PageLoader/>
           :
         (show && (<GameReport 
+          setShowNav={setShowNav}
           setShow={setShow} 
           game={chosenGame} 
         />))

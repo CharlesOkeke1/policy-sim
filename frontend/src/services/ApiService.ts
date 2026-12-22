@@ -5,7 +5,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import type { Difficulty } from "../components/NewGame";
-import type { ApiResponse, Stat, StatePreview, Policy, LoginRequest, User, ThemeResponse, MyGeoLocation, MiniStatsResponse, ProfileStats, ProfileInfo } from "../dtos/Models";
+import type { ApiResponse, Stat, StatePreview, Policy, LoginRequest, User, ThemeResponse, MyGeoLocation, MiniStatsResponse, ProfileStats, ProfileInfo, LeaderboardDTO, PaginatedLeaderboardDTO } from "../dtos/Models";
 import { customFetch, produrl } from "../utils/FetchWrapper";
 import getDeviceInfo from "../utils/GetDeviceInfo";
 
@@ -29,6 +29,12 @@ export const getStates = async (): Promise<StatePreview[]> => {
     const api = `${produrl}/api/gm/games/states`;
     const res: ApiResponse<StatePreview[]> = await customFetch({method: "GET", url: api});
     return res.result;
+}
+
+export const deleteAccount = async (): Promise<ApiResponse<string>> => {
+    const api = `${produrl}/api/au/users/delete`;
+    const res: ApiResponse<string> = await customFetch({method: "POST", url: api});
+    return res;
 }
 
 export const getProfileStats = async (): Promise<ProfileInfo> => {
@@ -109,6 +115,18 @@ export async function fetchUserIp(): Promise<string> {
     return data.ip;
 }
 
+export const getLeaderboard = async (start: number, stop: number): Promise<PaginatedLeaderboardDTO> => {
+    const url = `${produrl}/api/db/users/global-ranking?start=${start}&stop=${stop}`;
+    const res: ApiResponse<PaginatedLeaderboardDTO> = await customFetch({method: "GET", url: url});
+    return res.result;
+}
+
+export const searchLeaderboard = async (string: string): Promise<LeaderboardDTO[]> => {
+    const url = `${produrl}/api/db/users/search?search=${string}`;
+    const res: ApiResponse<LeaderboardDTO[]> = await customFetch({method: "GET", url: url});
+    return res.result;
+}
+
 export const changePassword = async (password: string): Promise<ApiResponse<any>> => {
     const loc = await fetchUserIp();
     const deviceInfo = getDeviceInfo();    
@@ -170,9 +188,9 @@ export const resumeGameInProgress = async (gameId: number): Promise<ApiResponse<
     return res;
 }
 
-export async function logoutUser(): Promise<ApiResponse<string>> {
+export async function logoutUser(string: string): Promise<ApiResponse<string>> {
     const payload = {
-        refreshToken: localStorage.getItem("refreshToken")
+        refreshToken: string
     }
 
     const url = `${produrl}/api/au/users/logout`;
@@ -192,25 +210,22 @@ export async function logoutUser(): Promise<ApiResponse<string>> {
         throw new Error(data.message || "Login failed");
     }
     return data;
+    
 }
 
 export async function loginUser(req: LoginRequest): Promise<ApiResponse<any>> {
     const api = `${produrl}/api/au/users/login`;
 
-    try {
-        const response = await fetch(api, {
-            method: "POST",
-            credentials: "include",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(req)
-        });
+    const response = await fetch(api, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(req)
+    });
 
-        const data: ApiResponse<any> = await response.json();
+    const data: ApiResponse<any> = await response.json();
 
-        return data;
-    } catch (error) {
-        throw error;
-    }
+    return data;
 }

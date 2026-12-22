@@ -1,13 +1,19 @@
 package org.cokeke.policysim.services;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.Instant;
 
 import org.cokeke.policysim.common.Environment;
 import org.cokeke.policysim.components.ServerStatus;
+import org.cokeke.policysim.dtos.LeaderboardDTO;
 import org.cokeke.policysim.dtos.LoginUserServiceRes;
+import org.cokeke.policysim.dtos.PaginatedLeaderboardDTO;
+import org.cokeke.policysim.dtos.UserRatingDTO;
 import org.cokeke.policysim.exceptions.AppSessionExpiredException;
 import org.cokeke.policysim.exceptions.EmailAlreadyUsedException;
 import org.cokeke.policysim.exceptions.ExpiredRequestException;
@@ -34,6 +40,7 @@ import org.cokeke.policysim.security.TokenGenerator;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -83,7 +90,7 @@ public class UserService {
             user.setUserRole(Role.SUPER_USER);
         }
 
-        //SendEmail.signUp(email, name);
+        if (!email.endsWith("@example.com")) SendEmail.signUp(email, name);
         return repo.save(user);
     }
 
@@ -173,14 +180,60 @@ public class UserService {
 
         SendEmail.confirmResetPassword(user.getEmail(), user.getUserName(), deviceInfo, location, LocalDateTime.now().format(formatter));
         email.toggleUsed(true);
-        //emailRepo.delete(email);
+        emailRepo.delete(email);
         return "Password changed successfully";
     }
 
     @CacheEvict (value = "user", key="#user.id")
     public void deleteUser(Long id) {
         User user = getUser(id);
-        repo.deleteById(user.getId());
+        int numdel = repo.deleteAccount(user.getId());
+
+        if (numdel <= 0) throw new ProcessFailureException("Unable to delete user account. Account not found", 400);
+    }
+
+    public List<LeaderboardDTO> getRankedUsers() {
+        repo.rateUsers();
+        List<LeaderboardDTO> users = repo.getRankedUsers().orElse(new ArrayList<>());
+        return users;
+    }
+
+    public PaginatedLeaderboardDTO getRankedUsers(int start, int stop, Long userId) {
+        repo.rateUsers();
+        List<LeaderboardDTO> users = repo.getRankedUsers().orElse(new ArrayList<>());
+        LeaderboardDTO user = users.stream()
+        .filter(u -> u.id().equals(userId))
+        .findFirst()
+        .orElse(null);
+        LeaderboardDTO previousUser = users.stream()
+        .filter(u -> u.rank() == user.rank() - 1)
+        .findFirst()
+        .orElse(null);
+        int count = users.size();
+        return new PaginatedLeaderboardDTO(
+            users.subList(
+                start < 0 ? 0 : start, stop > users.size() ? users.size() : stop
+            ), count, user, previousUser);
+    }
+
+    public List<LeaderboardDTO> searchForUsers(String content) {
+        List<User> users = repo.searchUsers(content).orElse(new ArrayList<>());
+        List<LeaderboardDTO> leaderboard = getRankedUsers();
+
+        Map<Long, LeaderboardDTO> leaderboardMap = leaderboard.stream()
+            .collect(Collectors.toMap(LeaderboardDTO::id, dto -> dto));
+
+        List<LeaderboardDTO> data = new ArrayList<>();
+
+        for (User u : users) {
+            LeaderboardDTO dto = leaderboardMap.get(u.getId());
+
+            if (dto != null) {
+                data.add(dto);
+            }
+        }
+
+        return data;
     }
 
     @CachePut (value = "login_res", key="#result.user.id")
@@ -243,6 +296,11 @@ public class UserService {
     public List<String> getAllUserNames() {
         List<String> usernames = repo.findAll().stream().map(user -> user.getUserName()).toList();
         return usernames;
+    }
+
+    @Scheduled(cron = "0 0 0 * * *") // At midnight
+    public void rateAllUsers() {
+        List<Double> scores = repo.getScores(null).orElse(new ArrayList<>());
     }
 
     @CachePut (value = "login_res", key="#result.user.id")

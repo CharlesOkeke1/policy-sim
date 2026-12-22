@@ -49,9 +49,11 @@ const Login = () => {
                 ipAddress: ip,
                 deviceInfo: getDeviceInfo()
             });
+            console.log(res.code);
 
             if (res.code === 200) {
                 sessionStorage.clear();
+                console.log("IF REACHED")
                 sessionStorage.setItem("userId", res.result.id);
                 sessionStorage.setItem("expirytime", res.result.tokenExpirationTime);
 
@@ -66,13 +68,13 @@ const Login = () => {
                 }
             
                 setToastData(toast);
+            } else {
+                console.log("ELSE REACHED")
+                setError(res.message);
+                if (res.code >= 500) { router("/server-error"); setError("We cant reach policysim right now"); }
             }
         } catch (error) {
-            if (error instanceof TypeError) {
-                // router("/server-error");
-                setError("We cant reach policysim right now");
-            }
-            setError("Login failed, please try again");
+            //setError("Login failed, please try again");
         } finally {
             setSubmitted(false);
         }

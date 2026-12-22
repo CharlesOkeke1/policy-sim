@@ -34,12 +34,10 @@ const ServerError = () => {
     }, [authenticate]);
 
     function retry() {
-        try {
-            authenticate();
-            if (user !== undefined) router("/home/dashboard");
-        } catch {
-            router("/login");
-        }
+        authenticate();
+        if (user !== undefined) router("/home/dashboard");
+        else router("/login");
+
         setCountDown(FAILED_AUTH_RETRY);
     }
 

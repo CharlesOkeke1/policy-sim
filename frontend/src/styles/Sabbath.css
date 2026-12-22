@@ -1,0 +1,139 @@
+.sabbath {
+    box-sizing: border-box;
+    height: 100vh;
+    padding: 48px var(--padding-md);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    text-align: center;
+    overflow: none;
+}
+
+.sabbath__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sabbath__mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--logo-mark-bg);
+    color: var(--logo-mark-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--text-h2);
+    font-weight: var(--weight-semibold);
+}
+
+.sabbath__name {
+    font-size: var(--text-ui);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--letter-logo);
+}
+
+.sabbath__sun {
+    max-width: 100%;
+    height: auto;
+    color: var(--text-primary);
+}
+
+.sabbath__sun-fade-1 {
+    stroke: var(--text-muted);
+}
+
+.sabbath__sun-fade-2 {
+    stroke: var(--line-emphasis);
+}
+
+.sabbath__text {
+    max-width: 520px;
+}
+
+.sabbath__eyebrow {
+    margin-bottom: 14px;
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    color: var(--text-muted);
+}
+
+.sabbath__title {
+    margin-bottom: 14px;
+    font-size: 40px;
+    line-height: 1.1;
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.02em;
+}
+
+.sabbath__body {
+    font-size: var(--text-h2);
+    line-height: 1.65;
+    color: var(--text-nav);
+}
+
+.sabbath__quote {
+    max-width: 440px;
+    padding: var(--padding-lg) 0;
+    border-block: 1px solid var(--line-emphasis);
+}
+
+.sabbath__quote blockquote {
+    font-size: 17px;
+    line-height: 1.5;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+.sabbath__quote figcaption {
+    margin-top: var(--gap-sm);
+    font-size: var(--text-small);
+    color: var(--text-muted);
+}
+
+.sabbath__facts {
+    display: grid;
+    gap: 10px;
+    padding: 18px var(--padding-xl);
+    background: var(--bg-surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    font-size: var(--text-ui);
+    text-align: left;
+}
+
+.sabbath__fact {
+    display: grid;
+    grid-template-columns: 9.5em auto;
+    gap: var(--padding-xl);
+}
+
+.sabbath__fact dt {
+    color: var(--text-muted);
+}
+
+.sabbath__mono {
+    font-family: var(--font-mono);
+}
+
+.sabbath__good {
+    color: var(--status-good);
+    font-weight: var(--weight-medium);
+}
+
+@media (max-width: 768px) {
+    .sabbath__title {
+        font-size: 32px;
+    }
+
+    .sabbath__fact {
+        grid-template-columns: 1fr;
+        gap: 2px;
+    }
+}

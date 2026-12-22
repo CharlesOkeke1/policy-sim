@@ -14,12 +14,13 @@ interface NavBarItemProps {
     minimized: boolean;
     fill?: string;
     stroke?: number;
+    width?: string;
 }
 
 const NavBarItem = ({onClick, main_text: main, iconPath: icon, 
     step: step, current_step: curr, minimized, icon_size, fill,
-    stroke}: NavBarItemProps) => {   
-    const width = minimized ? '45%' : '';
+    stroke, width}: NavBarItemProps) => {   
+    const w = width ? width : minimized ? '15%' : '';
     return (
         <div
             className="component"
@@ -28,7 +29,9 @@ const NavBarItem = ({onClick, main_text: main, iconPath: icon,
                     step === curr
                         ? "var(--bg-active)"
                         : "var(--auth-link)",
-                width: width, 
+                width: w, 
+                height: minimized ? "20px" : "",
+                borderRadius: minimized ? "50%" : "",
                 justifyContent: minimized ? "center" : "space-between",
             }}
             onClick={() => onClick()}

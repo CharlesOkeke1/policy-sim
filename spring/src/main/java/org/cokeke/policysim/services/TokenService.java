@@ -13,6 +13,7 @@ import org.cokeke.policysim.exceptions.ExpiredRequestException;
 import org.cokeke.policysim.exceptions.InvalidCredentialsException;
 import org.cokeke.policysim.exceptions.InvalidTokenException;
 import org.cokeke.policysim.exceptions.LoginFailedException;
+import org.cokeke.policysim.exceptions.ProcessFailureException;
 import org.cokeke.policysim.exceptions.TokenExpiredException;
 import org.cokeke.policysim.exceptions.UserNotFoundException;
 import org.cokeke.policysim.models.Token;
@@ -154,11 +155,17 @@ public class TokenService {
     // Called inside the filter
     @Cacheable (value = "un_authenticated_user_email", key = "#tokenString")
     public User getUnauthenticatedUserByEmail(ServletRequestWrapper request, ServletResponseWrapper response, String email) {
-        User u = userRepo.findByEmail(email).orElse(null);
+        User u = userRepo.findByEmail(email.toLowerCase()).orElse(null);
         if (u == null) {
-            resolver.resolveException(request, response, null, new LoginFailedException("User cannot be identified, unauth user identification failed"));
+            //Username is case sensitive
+            u = userRepo.findByUsername(email).orElseThrow(() -> new ProcessFailureException("Unable to retrieve user with given username", 401));
+        }
+
+        if (u == null) {
+            resolver.resolveException(request, response, null, new LoginFailedException("User not found"));
             return null;
         }
+
         return u;
     }
 

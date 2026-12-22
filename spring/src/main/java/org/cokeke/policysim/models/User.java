@@ -50,6 +50,9 @@ public class User {
     @Column(nullable = true)
     private Integer globalRanking;
 
+    @Column(nullable = false)
+    private Double rating;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -64,6 +67,7 @@ public class User {
     public LocalDateTime getThemeChangedLast() { return themeChangedLast; }
     public int getGlobalRanking() { return this.globalRanking; }
     public LocalDateTime getCreatedAt() { return this.createdAt; }
+    public double getRating() { return this.rating; }
 
     public void setEmail(String email) { this.email = email; }
     public void setUserName(String n) { this.username = n; }
@@ -73,6 +77,7 @@ public class User {
     public void setTheme(String theme) { this.theme = theme; }
     public void setThemeChangedLast(LocalDateTime themeChangedLast) { this.themeChangedLast = themeChangedLast; }
     public void setGlobalRanking(int rank) { this.globalRanking = rank; }
+    public void setRating(double val) { this.rating = val; }
 
     protected  User() {}
 
@@ -85,6 +90,7 @@ public class User {
         this.theme = "Light";
         this.globalRanking = null;
         this.createdAt = LocalDateTime.now();
+        this.rating = 0.0;
     }
 
     @Override

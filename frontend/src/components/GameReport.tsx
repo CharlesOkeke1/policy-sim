@@ -12,7 +12,8 @@ import closeIcon from '../assets/close.svg';
 import type { ToastData } from "./Dashboard";
 
 interface ReportProps {
-    game?: any;
+    game: any;
+    setShowNav: (val: boolean) => void;
     setShow: (val: boolean) => void; 
 }
 
@@ -99,9 +100,6 @@ export default function GameReport(props: ReportProps) {
 
             document.head.appendChild(exportStyles);
             await html2pdf().set(options).from(element).save();
-        } catch (error) {
-            console.error('Report download failed', error);
-        } finally {
             setTimeout(() => {
                 setDownloading(false);
                 const toast: ToastData = {
@@ -113,6 +111,9 @@ export default function GameReport(props: ReportProps) {
             
                 setToastData(toast);
             }, 500);
+        } catch (error) {
+            console.error('Report download failed', error);
+        } finally {
             exportStyles.remove();
         }
     }
@@ -176,7 +177,7 @@ export default function GameReport(props: ReportProps) {
                                     </svg>
                                     {downloading ? "Downloading…" : "Download PDF"}
                                 </button>
-                                <button type="button" className="report-icon-btn" aria-label="Close report" onClick={() => props.setShow(false)}>
+                                <button type="button" className="report-icon-btn" aria-label="Close report" onClick={() => {props.setShow(false); props.setShowNav(true)}}>
                                     <img src={closeIcon} className='close_icon'/>
                                 </button>
                             </div>
@@ -197,7 +198,7 @@ export default function GameReport(props: ReportProps) {
 
                                 {/* Title */}
                                 <div>
-                                    <p className="report-eyebrow">Game #{game.id} · {game.completed ? "Completed" : "Abandoned"}</p>
+                                    <p className="report-eyebrow">Game #{game.id} · {game.noOfRounds === game.rounds.at(-1).currentMonth ? "Completed" : "Abandoned"}</p>
                                     <h1 id="report-title" className="report-title">{STATES_MAP.get(game.stateId)}</h1>
                                     <p className="report-subtitle">{game.difficulty} difficulty · {game.noOfRounds} months · Seed {game.seed} · {formatSecondsBetweenDates(getSecondsBetweenDates(game.startDate, game.endDate ?? new Date(Date.now()).toISOString()))} played</p>
                                 </div>

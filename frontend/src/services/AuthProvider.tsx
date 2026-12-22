@@ -3,6 +3,9 @@ import type { ApiResponse, AuthContextType, LoginRequest, User } from "../dtos/M
 import { loginUser, logoutUser } from "./ApiService";
 import { isUserAuthenticated } from "./AuthContextManager";
 import { useNavigate } from "react-router";
+import type { ToastData } from "../components/Dashboard";
+import { useToast } from "./ToastContext";
+import { produrl } from "../utils/FetchWrapper";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -31,26 +34,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }, [router]);
 
     async function login(req: LoginRequest): Promise<ApiResponse<any>> {
-        const res = await loginUser(req);
-        setUser({
-            name: res.result.name,
-            email: res.result.email,
-            id: res.result.id
+        const api = `${produrl}/api/au/users/login`;
+
+        const response = await fetch(api, {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(req)
         });
+
+        const res: ApiResponse<any> = await response.json();
+
+        if (res.code === 200 && res.result) {
+            setUser({
+                name: res.result.name,
+                email: res.result.email,
+                id: res.result.id
+            });
+        }
+
         return res;
     }
 
-    async function logout(): Promise<void> {
+    async function logout(string: string): Promise<ApiResponse<any>> {
         setLoading(true);
         try {
-            const res: ApiResponse<string> = await logoutUser();
-
-            if (res.code === 200) {
-                router("/login");
-                setUser(undefined);
-                sessionStorage.clear();
-                localStorage.removeItem("refreshToken");
-            }
+            const res: ApiResponse<string> = await logoutUser(string);
+            return res;
         } finally {
             setLoading(false);
         }
@@ -59,6 +71,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return (
         <AuthContext.Provider value={{
             user,
+            setUser,
             loading,
             login,
             logout,

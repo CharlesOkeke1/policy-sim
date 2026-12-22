@@ -75,6 +75,13 @@ public class Game {
     @Schema(example = "1", description = "Game session unique id")
     private Long sessionId;
 
+    @Column(nullable = true)
+    @Schema(example = "1", description = "Game session unique id")
+    private double globalScore;
+
+    @Column(nullable = false)
+    private boolean serverIssuesSeed;
+
     @ManyToOne //fetch = FetchType.LAZY
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
@@ -93,17 +100,23 @@ public class Game {
     public String getDifficulty() { return this.difficulty; }
     public String getContractId() { return this.contractId; }
     public Long getSessionId() { return this.sessionId; }
+    public double getGlobalScore() { return this.globalScore; }
+    public boolean isServerIssuesSeed() { return serverIssuesSeed; }
+
 
     public void setStateId(String stateName) { this.stateId = stateName; }
     public void setStartDate(Instant startDate) { this.startDate = startDate; }
     public void setEndDate(Instant endDate) { this.endDate = endDate; }
     public void setCompleted(boolean completed) { this.completed = completed; }
     public void setUser(User user) { this.user = user; }
+    public void setSeed(int seed) { this.seed = seed; }
     public void setScore(double score) { this.score = score; }
     public void setDifficulty(String difficulty) { this.difficulty = difficulty; }
     public void setRank(int rank) { this.rank = rank; }
     public void setContractId(String id) { this.contractId = id; }
     public void setSessionId(Long id) { this.sessionId = id; }
+    public void setServerIssuesSeed(boolean serverIssuesSeed) { this.serverIssuesSeed = serverIssuesSeed; }
+    public void setGlobalScore(double val) { this.globalScore = val; }
 
     protected Game() {}
 
@@ -121,5 +134,7 @@ public class Game {
         this.difficulty = diff;
         this.sessionId = null;
         this.contractId = null;
+        this.globalScore = 0.0;
+        this.serverIssuesSeed = false;
     }
 }
